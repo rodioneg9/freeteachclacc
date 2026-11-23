@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" />
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+
+  <!-- Навигация -->
+  <data name="Nav_Dashboard" xml:space="preserve"><value>🏠 Главная</value></data>
+  <data name="Nav_Courses" xml:space="preserve"><value>📚 Предметы</value></data>
+  <data name="Nav_Assignments" xml:space="preserve"><value>📝 Задания</value></data>
+  <data name="Nav_Announcements" xml:space="preserve"><value>📢 Объявления</value></data>
+  <data name="Nav_UpcomingLessons" xml:space="preserve"><value>⏰ Предстоящие уроки</value></data>
+  <data name="Nav_Plan" xml:space="preserve"><value>📅 План</value></data>
+  <data name="Nav_Assistant" xml:space="preserve"><value>🤖 AI-помощник</value></data>
+  <data name="Nav_Achievements" xml:space="preserve"><value>🏆 Достижения</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>⚙️ Настройки</value></data>
+
+  <!-- Задания -->
+  <data name="Assignments_Title" xml:space="preserve"><value>Задания</value></data>
+  <data name="Assignments_Refresh" xml:space="preserve"><value>Обновить</value></data>
+  <data name="Assignments_Empty" xml:space="preserve"><value>Задания не найдены. Нажмите «Обновить», чтобы загрузить их из Google Classroom.</value></data>
+  <data name="Assignments_Details" xml:space="preserve"><value>Подробнее</value></data>
+  <data name="Assignments_NoDueDate" xml:space="preserve"><value>без дедлайна</value></data>
+  <data name="Filter_AllCourses" xml:space="preserve"><value>Все курсы</value></data>
+  <data name="Filter_All" xml:space="preserve"><value>Все задания</value></data>
+  <data name="Filter_New" xml:space="preserve"><value>Новые</value></data>
+  <data name="Filter_NotSubmitted" xml:space="preserve"><value>Невыполненные</value></data>
+  <data name="Filter_Submitted" xml:space="preserve"><value>Выполненные</value></data>
+  <data name="Filter_Overdue" xml:space="preserve"><value>Просроченные</value></data>
+  <data name="Topic_All" xml:space="preserve"><value>Все темы</value></data>
+  <data name="Topic_None" xml:space="preserve"><value>Без темы</value></data>
+  <data name="Sort_ByDueDate" xml:space="preserve"><value>По сроку сдачи</value></data>
+  <data name="Sort_ByDueDateDesc" xml:space="preserve"><value>Срок сдачи: сначала дальние</value></data>
+  <data name="Sort_ByPublishedDesc" xml:space="preserve"><value>Дата публикации: сначала новые</value></data>
+  <data name="Sort_ByPublishedAsc" xml:space="preserve"><value>Дата публикации: сначала старые</value></data>
+  <data name="Badge_New" xml:space="preserve"><value>Новое</value></data>
+  <data name="Badge_TurnedIn" xml:space="preserve"><value>Сдано</value></data>
+  <data name="Badge_Returned" xml:space="preserve"><value>Проверено</value></data>
+  <data name="Badge_NotTurnedIn" xml:space="preserve"><value>Не сдано</value></data>
+  <data name="MaterialKind_DriveFile" xml:space="preserve"><value>Файл Google Диска</value></data>
+  <data name="MaterialKind_Link" xml:space="preserve"><value>Ссылка</value></data>
+  <data name="MaterialKind_YouTube" xml:space="preserve"><value>Видео YouTube</value></data>
+  <data name="MaterialKind_Form" xml:space="preserve"><value>Форма Google</value></data>
+  <data name="MaterialKind_Unknown" xml:space="preserve"><value>Материал</value></data>
+  <data name="WorkType_Assignment" xml:space="preserve"><value>Задание</value></data>
+  <data name="WorkType_ShortAnswer" xml:space="preserve"><value>Вопрос с кратким ответом</value></data>
+  <data name="WorkType_MultipleChoice" xml:space="preserve"><value>Вопрос с вариантами ответа</value></data>
+  <data name="WorkType_Unspecified" xml:space="preserve"><value>Работа</value></data>
+  <data name="Materials_One" xml:space="preserve"><value>{0} материал</value></data>
+  <data name="Materials_Few" xml:space="preserve"><value>{0} материала</value></data>
+  <data name="Materials_Many" xml:space="preserve"><value>{0} материалов</value></data>
+
+  <!-- Объявления -->
+  <data name="Announcements_Title" xml:space="preserve"><value>Объявления</value></data>
+  <data name="Announcements_Refresh" xml:space="preserve"><value>Обновить</value></data>
+  <data name="Announcements_Empty" xml:space="preserve"><value>Объявлений пока нет. Нажмите «Обновить», чтобы загрузить их из Google Classroom.</value></data>
+  <data name="Announcements_OpenInClassroom" xml:space="preserve"><value>Открыть в Classroom</value></data>
+  <data name="Announcements_AuthorUnknown" xml:space="preserve"><value>Автор неизвестен</value></data>
+
+  <!-- Предстоящие уроки -->
+  <data name="Upcoming_Title" xml:space="preserve"><value>Предстоящие уроки</value></data>
+  <data name="Upcoming_Refresh" xml:space="preserve"><value>Обновить</value></data>
+  <data name="Upcoming_Empty" xml:space="preserve"><value>Распознанных уроков нет. Приглашения появятся здесь после синхронизации объявлений.</value></data>
+  <data name="Upcoming_Confirm" xml:space="preserve"><value>Подтвердить</value></data>
+  <data name="Upcoming_Edit" xml:space="preserve"><value>Исправить</value></data>
+  <data name="Upcoming_Dismiss" xml:space="preserve"><value>Отклонить</value></data>
+  <data name="Upcoming_OpenLink" xml:space="preserve"><value>Открыть ссылку</value></data>
+  <data name="Upcoming_WarningAmbiguous" xml:space="preserve"><value>Распознано неуверенно — проверьте данные перед подтверждением.</value></data>
+  <data name="Upcoming_WarningYear" xml:space="preserve"><value>Год не указан в объявлении — предполагается {0}.</value></data>
+  <data name="Upcoming_EditTitle" xml:space="preserve"><value>Исправить урок</value></data>
+  <data name="Upcoming_SubjectLabel" xml:space="preserve"><value>Предмет</value></data>
+  <data name="Upcoming_DateLabel" xml:space="preserve"><value>Дата</value></data>
+  <data name="Upcoming_TimeLabel" xml:space="preserve"><value>Время</value></data>
+  <data name="Upcoming_UrlLabel" xml:space="preserve"><value>Ссылка</value></data>
+  <data name="Upcoming_Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Upcoming_Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Upcoming_InvalidData" xml:space="preserve"><value>Проверьте дату, время и ссылку.</value></data>
+  <data name="Upcoming_BadgeDraft" xml:space="preserve"><value>Черновик</value></data>
+  <data name="Upcoming_BadgeConfirmed" xml:space="preserve"><value>Подтверждено</value></data>
+  <data name="Upcoming_NoLink" xml:space="preserve"><value>без ссылки</value></data>
+  <data name="Upcoming_NoSubject" xml:space="preserve"><value>Предмет не указан</value></data>
+  <data name="Kind_GoogleMeet" xml:space="preserve"><value>Google Meet</value></data>
+  <data name="Kind_Zoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="Kind_MicrosoftTeams" xml:space="preserve"><value>Microsoft Teams</value></data>
+  <data name="Kind_Jitsi" xml:space="preserve"><value>Jitsi</value></data>
+  <data name="Kind_OtherOnline" xml:space="preserve"><value>Онлайн-занятие</value></data>
+  <data name="Kind_Unknown" xml:space="preserve"><value>Занятие</value></data>
+
+  <!-- План -->
+  <data name="Plan_Title" xml:space="preserve"><value>План</value></data>
+  <data name="Plan_Empty" xml:space="preserve"><value>Подтверждённых уроков нет. Подтвердите урок в разделе «Предстоящие уроки», и он появится здесь.</value></data>
+  <data name="Plan_OpenLink" xml:space="preserve"><value>Открыть ссылку</value></data>
+  <data name="Plan_Calendar" xml:space="preserve"><value>В Google Calendar</value></data>
+</root>

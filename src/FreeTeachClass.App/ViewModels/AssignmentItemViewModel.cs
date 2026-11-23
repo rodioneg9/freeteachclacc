@@ -1,4 +1,6 @@
 using System.Windows.Input;
+using FreeTeachClass.App.Services;
+using FreeTeachClass.Application.Services;
 using FreeTeachClass.Domain.Entities;
 using FreeTeachClass.Domain.Enums;
 
@@ -63,6 +65,18 @@ public sealed class AssignmentItemViewModel
     /// <summary>Maximum points, when the teacher set them.</summary>
     public string? MaxPointsText { get; init; }
 
+    /// <summary>Topic name from Google Classroom; null when the work has no topic.</summary>
+    public string? TopicName { get; init; }
+
+    /// <summary>The student already turned this work in (or it was returned).</summary>
+    public bool IsSubmitted { get; init; }
+
+    /// <summary>Published recently (within the "new" window).</summary>
+    public bool IsNew { get; init; }
+
+    /// <summary>"Сдано", "Не сдано", "Новое" — the list badge; null when nothing special.</summary>
+    public string? BadgeText { get; init; }
+
     /// <summary>
     /// Opens the full view of this assignment. Set by the view model that owns
     /// the list — the item itself knows what it is.
@@ -73,6 +87,8 @@ public sealed class AssignmentItemViewModel
     public bool IsNotUrgent => !IsOverdue;
     public bool HasDescription => !string.IsNullOrWhiteSpace(Description);
     public bool HasMaterials => Materials.Count > 0;
+    public bool HasTopic => !string.IsNullOrWhiteSpace(TopicName);
+    public bool HasBadge => !string.IsNullOrWhiteSpace(BadgeText);
 }
 
 /// <summary>
@@ -83,7 +99,9 @@ public static class AssignmentItemFactory
 {
     public static AssignmentItemViewModel Create(
         Assignment assignment,
-        IReadOnlyDictionary<string, string> courseNames)
+        IReadOnlyDictionary<string, string> courseNames,
+        IReadOnlyDictionary<string, SubmissionState>? submissionStates = null,
+        IReadOnlyDictionary<string, string>? topicNames = null)
     {
         var dueAt = assignment.DueAt;
         var isOverdue = dueAt is not null
@@ -102,6 +120,10 @@ public static class AssignmentItemFactory
 
         var materials = assignment.Materials.Select(CreateMaterial).ToArray();
 
+        var submissionState = submissionStates?.GetValueOrDefault(assignment.Id);
+        var isSubmitted = submissionState is SubmissionState.TurnedIn or SubmissionState.Returned;
+        var isNew = assignment.CreationTime >= DateTimeOffset.Now.AddDays(-AssignmentFilterService.NewAssignmentWindowDays);
+
         return new AssignmentItemViewModel
         {
             Id = assignment.Id,
@@ -109,21 +131,51 @@ public static class AssignmentItemFactory
             Title = assignment.Title,
             CourseName = courseNames.GetValueOrDefault(assignment.CourseId, "—"),
             CourseId = assignment.CourseId,
-            DueText = dueAt is null ? "без дедлайна" : DateText.Format(dueAt.Value, DateTimeOffset.Now),
+            DueText = dueAt is null
+                ? L.T("Assignments_NoDueDate")
+                : DateText.Format(dueAt.Value, DateTimeOffset.Now),
             DueAtSortable = dueAt ?? DateTimeOffset.MaxValue,
             IsOverdue = isOverdue,
             Description = description,
             DescriptionPreview = preview,
             Materials = materials,
             MaterialsText = materials.Length > 0
-                ? $"{materials.Length} {MaterialWord(materials.Length)}"
+                ? L.F(MaterialsKey(materials.Length), materials.Length)
                 : null,
             WorkTypeText = WorkTypeText(assignment.WorkType),
             MaxPointsText = MaxPointsText(assignment.MaxPoints),
+            TopicName = topicNames?.GetValueOrDefault(assignment.TopicId ?? string.Empty),
+            IsSubmitted = isSubmitted,
+            IsNew = isNew,
+            BadgeText = BadgeText(isNew, isSubmitted, submissionState),
         };
     }
 
-    private static AssignmentMaterialViewModel CreateMaterial(CourseMaterial material)
+    private static string? BadgeText(bool isNew, bool isSubmitted, SubmissionState? submissionState)
+    {
+        if (isSubmitted)
+        {
+            return submissionState == SubmissionState.Returned
+                ? L.T("Badge_Returned")
+                : L.T("Badge_TurnedIn");
+        }
+
+        if (isNew)
+        {
+            return L.T("Badge_New");
+        }
+
+        // Not-new, not-submitted works are the default case — no badge noise.
+        return null;
+    }
+
+    private static string MaterialsKey(int count) => Plural(count, "Materials_One", "Materials_Few", "Materials_Many");
+
+    /// <summary>
+    /// Builds the attachment view model of any Classroom material; shared by
+    /// the assignment factory and the announcements screen.
+    /// </summary>
+    public static AssignmentMaterialViewModel CreateMaterial(CourseMaterial material)
     {
         var title = material.Title;
         if (string.IsNullOrWhiteSpace(title))
@@ -156,19 +208,19 @@ public static class AssignmentItemFactory
 
     private static string KindText(CourseMaterialKind kind) => kind switch
     {
-        CourseMaterialKind.DriveFile => "Файл Google Диска",
-        CourseMaterialKind.Link => "Ссылка",
-        CourseMaterialKind.YouTubeVideo => "Видео YouTube",
-        CourseMaterialKind.Form => "Форма Google",
-        _ => "Материал",
+        CourseMaterialKind.DriveFile => L.T("MaterialKind_DriveFile"),
+        CourseMaterialKind.Link => L.T("MaterialKind_Link"),
+        CourseMaterialKind.YouTubeVideo => L.T("MaterialKind_YouTube"),
+        CourseMaterialKind.Form => L.T("MaterialKind_Form"),
+        _ => L.T("MaterialKind_Unknown"),
     };
 
     private static string WorkTypeText(AssignmentWorkType workType) => workType switch
     {
-        AssignmentWorkType.Assignment => "Задание",
-        AssignmentWorkType.ShortAnswerQuestion => "Вопрос с кратким ответом",
-        AssignmentWorkType.MultipleChoiceQuestion => "Вопрос с вариантами ответа",
-        _ => "Работа",
+        AssignmentWorkType.Assignment => L.T("WorkType_Assignment"),
+        AssignmentWorkType.ShortAnswerQuestion => L.T("WorkType_ShortAnswer"),
+        AssignmentWorkType.MultipleChoiceQuestion => L.T("WorkType_MultipleChoice"),
+        _ => L.T("WorkType_Unspecified"),
     };
 
     private static string? HostText(string? url)
@@ -196,9 +248,7 @@ public static class AssignmentItemFactory
         return Plural((int)points, "балл", "балла", "баллов");
     }
 
-    private static string MaterialWord(int count) => Plural(count, "материал", "материала", "материалов");
-
-    /// <summary>Russian plural form for "1/2/5" style nouns.</summary>
+    /// <summary>Russian plural form for "1/2/5" style nouns (resource-key based).</summary>
     private static string Plural(int count, string one, string few, string many)
     {
         var absolute = Math.Abs(count);

@@ -32,7 +32,7 @@ public sealed class AssignmentSubmissionServiceTests
     [Fact]
     public async Task Submit_SkipsAttachmentsThatAreAlreadyPresent()
     {
-        var gateway = new FakeSubmissionGateway(NewSubmission(
+        var gateway = new FakeSubmissionGateway(NewSubmissionWithAttachments(
             new SubmissionAttachment(CourseMaterialKind.Link, null, "example.com", "https://example.com/essay"),
             new SubmissionAttachment(CourseMaterialKind.DriveFile, "drive-1", "essay.pdf", null)));
         var service = CreateService(gateway);
@@ -122,7 +122,7 @@ public sealed class AssignmentSubmissionServiceTests
                 $"link-{index}",
                 $"https://example.com/{index}"))
             .ToArray();
-        var gateway = new FakeSubmissionGateway(NewSubmission(attachments));
+        var gateway = new FakeSubmissionGateway(NewSubmissionWithAttachments(attachments));
         var service = CreateService(gateway);
 
         var exception = await Assert.ThrowsAsync<SubmissionException>(() =>
@@ -148,7 +148,7 @@ public sealed class AssignmentSubmissionServiceTests
                 $"link-{index}",
                 $"https://example.com/{index}"))
             .ToArray();
-        var gateway = new FakeSubmissionGateway(NewSubmission(existing));
+        var gateway = new FakeSubmissionGateway(NewSubmissionWithAttachments(existing));
         var service = CreateService(gateway);
 
         var exception = await Assert.ThrowsAsync<SubmissionException>(() =>
@@ -162,7 +162,7 @@ public sealed class AssignmentSubmissionServiceTests
                 CancellationToken.None));
 
         Assert.Equal(SubmissionFailureKind.TooManyAttachments, exception.Kind);
-        Assert.Single(gateway.Calls.Where(call => call == "AddFile"));
+        Assert.Equal(1, gateway.Calls.Count(call => call == "AddFile"));
         Assert.DoesNotContain("TurnIn", gateway.Calls);
     }
 
@@ -198,6 +198,9 @@ public sealed class AssignmentSubmissionServiceTests
             DraftGrade: null,
             UpdateTime: DateTimeOffset.UnixEpoch,
             Attachments: attachments);
+
+    private static AssignmentSubmission NewSubmissionWithAttachments(params SubmissionAttachment[] attachments) =>
+        NewSubmission(SubmissionState.New, attachments);
 
     private sealed class FakeSubmissionGateway(AssignmentSubmission? submission) : ISubmissionGateway
     {

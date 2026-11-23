@@ -1,4 +1,5 @@
 using FreeTeachClass.Application.Services;
+using FreeTeachClass.App.Services;
 using FreeTeachClass.App.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -31,6 +32,25 @@ public sealed partial class MainWindow : Window, INavigator
         _logger = logger;
 
         _themeService.ApplyTo(NavView);
+        LocalizeNavItems();
+    }
+
+    /// <summary>
+    /// The sidebar labels live in .resw (ru/uk/en); XAML only sets the Tag.
+    /// </summary>
+    private void LocalizeNavItems()
+    {
+        var items = NavView.MenuItems
+            .Concat(NavView.FooterMenuItems)
+            .OfType<NavigationViewItem>();
+
+        foreach (var item in items)
+        {
+            if (item.Tag is string tag)
+            {
+                item.Content = L.T("Nav_" + tag);
+            }
+        }
     }
 
     /// <summary>
@@ -107,6 +127,8 @@ public sealed partial class MainWindow : Window, INavigator
         PageKey.Courses => _services.GetRequiredService<CoursesPage>(),
         PageKey.Assignments => _services.GetRequiredService<AssignmentsPage>(),
         PageKey.AssignmentDetail => _services.GetRequiredService<AssignmentDetailPage>(),
+        PageKey.Announcements => _services.GetRequiredService<AnnouncementsPage>(),
+        PageKey.UpcomingLessons => _services.GetRequiredService<UpcomingLessonsPage>(),
         PageKey.Plan => _services.GetRequiredService<PlanPage>(),
         PageKey.Assistant => _services.GetRequiredService<AssistantPage>(),
         PageKey.Achievements => _services.GetRequiredService<AchievementsPage>(),

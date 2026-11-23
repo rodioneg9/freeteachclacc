@@ -12,15 +12,17 @@
         PaneDisplayMode="Left"
         SelectionChanged="OnNavSelectionChanged">
         <NavigationView.MenuItems>
-            <NavigationViewItem Content="🏠 Главная" IsSelected="True" Tag="Dashboard" />
-            <NavigationViewItem Content="📚 Предметы" Tag="Courses" />
-            <NavigationViewItem Content="📝 Задания" Tag="Assignments" />
-            <NavigationViewItem Content="📅 План" Tag="Plan" />
-            <NavigationViewItem Content="🤖 AI-помощник" Tag="Assistant" />
-            <NavigationViewItem Content="🏆 Достижения" Tag="Achievements" />
+            <NavigationViewItem IsSelected="True" Tag="Dashboard" />
+            <NavigationViewItem Tag="Courses" />
+            <NavigationViewItem Tag="Assignments" />
+            <NavigationViewItem Tag="Announcements" />
+            <NavigationViewItem Tag="UpcomingLessons" />
+            <NavigationViewItem Tag="Plan" />
+            <NavigationViewItem Tag="Assistant" />
+            <NavigationViewItem Tag="Achievements" />
         </NavigationView.MenuItems>
         <NavigationView.FooterMenuItems>
-            <NavigationViewItem Content="⚙️ Настройки" Tag="Settings" />
+            <NavigationViewItem Tag="Settings" />
         </NavigationView.FooterMenuItems>
 
         <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" />

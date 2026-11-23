@@ -1,6 +1,7 @@
 using System.Globalization;
 using FreeTeachClass.Domain.Entities;
 using FreeTeachClass.Domain.Enums;
+using ApiAnnouncement = Google.Apis.Classroom.v1.Data.Announcement;
 using ApiAttachment = Google.Apis.Classroom.v1.Data.Attachment;
 using ApiCourse = Google.Apis.Classroom.v1.Data.Course;
 using ApiCourseWork = Google.Apis.Classroom.v1.Data.CourseWork;
@@ -8,6 +9,8 @@ using ApiDate = Google.Apis.Classroom.v1.Data.Date;
 using ApiMaterial = Google.Apis.Classroom.v1.Data.Material;
 using ApiStudentSubmission = Google.Apis.Classroom.v1.Data.StudentSubmission;
 using ApiTimeOfDay = Google.Apis.Classroom.v1.Data.TimeOfDay;
+using ApiTopic = Google.Apis.Classroom.v1.Data.Topic;
+using ApiUserProfile = Google.Apis.Classroom.v1.Data.UserProfile;
 
 namespace FreeTeachClass.Infrastructure.Google;
 
@@ -59,6 +62,52 @@ public static class GoogleClassroomMapper
             Attachments: submission.AssignmentSubmission?.Attachments is null
                 ? Array.Empty<SubmissionAttachment>()
                 : submission.AssignmentSubmission.Attachments.Select(ToDomain).ToArray());
+
+    public static Announcement ToDomain(ApiAnnouncement announcement, string fallbackCourseId) =>
+        new(
+            Id: announcement.Id ?? string.Empty,
+            CourseId: announcement.CourseId ?? fallbackCourseId,
+            Text: NullIfWhiteSpace(announcement.Text),
+            CreatorUserId: NullIfWhiteSpace(announcement.CreatorUserId),
+            // The API returns only creatorUserId; the sync service fills the
+            // display name in a best-effort second step (see data source).
+            CreatorName: null,
+            CreationTime: ParseTimestamp(announcement.CreationTimeRaw) ?? DateTimeOffset.UnixEpoch,
+            UpdateTime: ParseTimestamp(announcement.UpdateTimeRaw) ?? DateTimeOffset.UnixEpoch,
+            Materials: MapMaterials(announcement, fallbackCourseId),
+            AlternateLink: NullIfWhiteSpace(announcement.AlternateLink));
+
+    public static CourseTopic ToDomain(ApiTopic topic, string fallbackCourseId) =>
+        new(
+            Id: topic.TopicId ?? string.Empty,
+            CourseId: topic.CourseId ?? fallbackCourseId,
+            Name: string.IsNullOrWhiteSpace(topic.Name) ? "Без темы" : topic.Name);
+
+    public static StudentSubmissionSummary ToSummary(ApiStudentSubmission submission) =>
+        new(
+            CourseId: submission.CourseId ?? string.Empty,
+            CourseWorkId: submission.CourseWorkId ?? string.Empty,
+            State: ParseSubmissionState(submission.State));
+
+    /// <summary>Display name of an API user profile; null when the API gave none.</summary>
+    public static string? UserNameOrNull(ApiUserProfile profile)
+    {
+        var fullName = profile.Name?.FullName;
+        return NullIfWhiteSpace(fullName);
+    }
+
+    private static IReadOnlyList<CourseMaterial> MapMaterials(ApiAnnouncement announcement, string fallbackCourseId)
+    {
+        if (announcement.Materials is null || announcement.Materials.Count == 0)
+        {
+            return Array.Empty<CourseMaterial>();
+        }
+
+        var courseId = announcement.CourseId ?? fallbackCourseId;
+        return announcement.Materials
+            .Select(material => ToDomain(material, courseId, announcement.Id))
+            .ToArray();
+    }
 
     private static SubmissionAttachment ToDomain(ApiAttachment attachment)
     {

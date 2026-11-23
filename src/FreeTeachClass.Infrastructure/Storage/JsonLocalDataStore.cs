@@ -15,6 +15,10 @@ public sealed class JsonLocalDataStore : ILocalDataStore
     private const string UserFileName = "user.json";
     private const string CoursesFileName = "courses.json";
     private const string AssignmentsFileName = "assignments.json";
+    private const string AnnouncementsFileName = "announcements.json";
+    private const string TopicsFileName = "topics.json";
+    private const string SubmissionsFileName = "submissions.json";
+    private const string UpcomingLessonsFileName = "upcoming-lessons.json";
     private const string MetaFileName = "meta.json";
 
     private static readonly JsonSerializerOptions SerializerOptions = new()
@@ -56,6 +60,34 @@ public sealed class JsonLocalDataStore : ILocalDataStore
     public Task SaveAssignmentsAsync(IReadOnlyList<Assignment> assignments, CancellationToken cancellationToken) =>
         WriteAsync(AssignmentsFileName, assignments.ToList(), cancellationToken);
 
+    public async Task<IReadOnlyList<Announcement>> LoadAnnouncementsAsync(CancellationToken cancellationToken) =>
+        await ReadAsync<List<Announcement>>(AnnouncementsFileName, cancellationToken).ConfigureAwait(false)
+        ?? [];
+
+    public Task SaveAnnouncementsAsync(IReadOnlyList<Announcement> announcements, CancellationToken cancellationToken) =>
+        WriteAsync(AnnouncementsFileName, announcements.ToList(), cancellationToken);
+
+    public async Task<IReadOnlyList<CourseTopic>> LoadTopicsAsync(CancellationToken cancellationToken) =>
+        await ReadAsync<List<CourseTopic>>(TopicsFileName, cancellationToken).ConfigureAwait(false)
+        ?? [];
+
+    public Task SaveTopicsAsync(IReadOnlyList<CourseTopic> topics, CancellationToken cancellationToken) =>
+        WriteAsync(TopicsFileName, topics.ToList(), cancellationToken);
+
+    public async Task<IReadOnlyList<StudentSubmissionSummary>> LoadSubmissionStatesAsync(CancellationToken cancellationToken) =>
+        await ReadAsync<List<StudentSubmissionSummary>>(SubmissionsFileName, cancellationToken).ConfigureAwait(false)
+        ?? [];
+
+    public Task SaveSubmissionStatesAsync(IReadOnlyList<StudentSubmissionSummary> submissions, CancellationToken cancellationToken) =>
+        WriteAsync(SubmissionsFileName, submissions.ToList(), cancellationToken);
+
+    public async Task<IReadOnlyList<UpcomingLesson>> LoadUpcomingLessonsAsync(CancellationToken cancellationToken) =>
+        await ReadAsync<List<UpcomingLesson>>(UpcomingLessonsFileName, cancellationToken).ConfigureAwait(false)
+        ?? [];
+
+    public Task SaveUpcomingLessonsAsync(IReadOnlyList<UpcomingLesson> lessons, CancellationToken cancellationToken) =>
+        WriteAsync(UpcomingLessonsFileName, lessons.ToList(), cancellationToken);
+
     public async Task<DateTimeOffset?> LoadLastSyncUtcAsync(CancellationToken cancellationToken)
     {
         var meta = await ReadAsync<SyncMeta>(MetaFileName, cancellationToken).ConfigureAwait(false);
@@ -80,7 +112,6 @@ public sealed class JsonLocalDataStore : ILocalDataStore
             _gate.Release();
         }
     }
-
     private async Task<T?> ReadAsync<T>(string fileName, CancellationToken cancellationToken)
         where T : class
     {

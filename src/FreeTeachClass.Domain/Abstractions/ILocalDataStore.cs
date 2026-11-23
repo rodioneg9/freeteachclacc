@@ -17,6 +17,19 @@ public interface ILocalDataStore
     Task<IReadOnlyList<Assignment>> LoadAssignmentsAsync(CancellationToken cancellationToken);
     Task SaveAssignmentsAsync(IReadOnlyList<Assignment> assignments, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Announcement>> LoadAnnouncementsAsync(CancellationToken cancellationToken);
+    Task SaveAnnouncementsAsync(IReadOnlyList<Announcement> announcements, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<CourseTopic>> LoadTopicsAsync(CancellationToken cancellationToken);
+    Task SaveTopicsAsync(IReadOnlyList<CourseTopic> topics, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<StudentSubmissionSummary>> LoadSubmissionStatesAsync(CancellationToken cancellationToken);
+    Task SaveSubmissionStatesAsync(IReadOnlyList<StudentSubmissionSummary> submissions, CancellationToken cancellationToken);
+
+    /// <summary>Recognized lessons (drafts, confirmed and dismissed) from announcements.</summary>
+    Task<IReadOnlyList<UpcomingLesson>> LoadUpcomingLessonsAsync(CancellationToken cancellationToken);
+    Task SaveUpcomingLessonsAsync(IReadOnlyList<UpcomingLesson> lessons, CancellationToken cancellationToken);
+
     Task<DateTimeOffset?> LoadLastSyncUtcAsync(CancellationToken cancellationToken);
     Task SaveLastSyncUtcAsync(DateTimeOffset syncedAtUtc, CancellationToken cancellationToken);
 

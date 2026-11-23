@@ -55,14 +55,6 @@ public class PlaceholderPage : Page
     }
 }
 
-public sealed class PlanPage : PlaceholderPage
-{
-    public PlanPage()
-        : base("📅", "План", "Здесь будет планировщик учебы: когда что готовить и когда отдохнуть.")
-    {
-    }
-}
-
 public sealed class AchievementsPage : PlaceholderPage
 {
     public AchievementsPage()

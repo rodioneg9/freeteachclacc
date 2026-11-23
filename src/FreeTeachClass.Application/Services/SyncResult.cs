@@ -9,4 +9,7 @@ public sealed record SyncResult(
     int CoursesSynced,
     int AssignmentsSynced,
     int CoursesFailed,
-    DateTimeOffset SyncedAtUtc);
+    DateTimeOffset SyncedAtUtc,
+    int AnnouncementsSynced = 0,
+    int TopicsSynced = 0,
+    int LessonsDetected = 0);

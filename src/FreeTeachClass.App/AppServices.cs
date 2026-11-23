@@ -45,6 +45,9 @@ public sealed class AppServices
         services.AddSingleton<ViewModels.CoursesViewModel>();
         services.AddSingleton<ViewModels.AssignmentsViewModel>();
         services.AddSingleton<ViewModels.AssignmentDetailViewModel>();
+        services.AddSingleton<ViewModels.AnnouncementsViewModel>();
+        services.AddSingleton<ViewModels.UpcomingLessonsViewModel>();
+        services.AddSingleton<ViewModels.PlanViewModel>();
         services.AddSingleton<ViewModels.AssistantViewModel>();
         services.AddSingleton<ViewModels.SettingsViewModel>();
 
@@ -53,6 +56,8 @@ public sealed class AppServices
         services.AddSingleton<Views.CoursesPage>();
         services.AddSingleton<Views.AssignmentsPage>();
         services.AddSingleton<Views.AssignmentDetailPage>();
+        services.AddSingleton<Views.AnnouncementsPage>();
+        services.AddSingleton<Views.UpcomingLessonsPage>();
         services.AddSingleton<Views.PlanPage>();
         services.AddSingleton<Views.AssistantPage>();
         services.AddSingleton<Views.AchievementsPage>();

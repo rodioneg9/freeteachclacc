@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:FreeTeachClass.App.Controls"
+    xmlns:loc="using:FreeTeachClass.App.Services"
     xmlns:vm="using:FreeTeachClass.App.ViewModels">
 
     <ScrollViewer>
@@ -13,16 +14,40 @@
             Spacing="16">
 
             <Grid>
-                <TextBlock Style="{StaticResource PageTitleStyle}" Text="Задания" />
-                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal" Spacing="8">
-                    <ComboBox
-                        MinWidth="180"
-                        ItemsSource="{x:Bind ViewModel.CourseFilters, Mode=OneWay}"
-                        SelectedItem="{x:Bind ViewModel.SelectedCourseFilter, Mode=TwoWay}"
-                        DisplayMemberPath="Name" />
-                    <Button Command="{x:Bind ViewModel.RefreshCommand}" Content="Обновить" />
-                </StackPanel>
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="{x:Bind loc:L.T('Assignments_Title')}" />
+                <Button
+                    Command="{x:Bind ViewModel.RefreshCommand}"
+                    Content="{x:Bind loc:L.T('Assignments_Refresh')}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top" />
             </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <ComboBox
+                    MinWidth="190"
+                    Header="{x:Bind loc:L.T('Assignments_Title')}"
+                    ItemsSource="{x:Bind ViewModel.CourseFilters, Mode=OneWay}"
+                    SelectedItem="{x:Bind ViewModel.SelectedCourseFilter, Mode=TwoWay}"
+                    DisplayMemberPath="Name" />
+                <ComboBox
+                    MinWidth="170"
+                    Header="{x:Bind loc:L.T('Topic_All')}"
+                    ItemsSource="{x:Bind ViewModel.TopicFilters, Mode=OneWay}"
+                    SelectedItem="{x:Bind ViewModel.SelectedTopicFilter, Mode=TwoWay}"
+                    DisplayMemberPath="Name" />
+                <ComboBox
+                    MinWidth="170"
+                    Header="{x:Bind loc:L.T('Filter_All')}"
+                    ItemsSource="{x:Bind ViewModel.StatusFilters, Mode=OneWay}"
+                    SelectedItem="{x:Bind ViewModel.SelectedStatusFilter, Mode=TwoWay}"
+                    DisplayMemberPath="Name" />
+                <ComboBox
+                    MinWidth="220"
+                    Header="{x:Bind loc:L.T('Sort_ByDueDate')}"
+                    ItemsSource="{x:Bind ViewModel.SortOrders, Mode=OneWay}"
+                    SelectedItem="{x:Bind ViewModel.SelectedSortOrder, Mode=TwoWay}"
+                    DisplayMemberPath="Name" />
+            </StackPanel>
 
             <TextBlock
                 Foreground="{ThemeResource WarningTextBrush}"
@@ -33,7 +58,7 @@
             <TextBlock
                 Opacity="0.6"
                 Style="{StaticResource BodyWrapStyle}"
-                Text="Задания не найдены. Нажмите «Обновить», чтобы загрузить их из Google Classroom."
+                Text="{x:Bind loc:L.T('Assignments_Empty')}"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
 
             <ItemsControl ItemsSource="{x:Bind ViewModel.Assignments, Mode=OneWay}">
@@ -52,6 +77,11 @@
                                     <TextBlock Style="{StaticResource CaptionSecondaryStyle}" Text="{x:Bind CourseName}" />
                                     <TextBlock
                                         Opacity="0.8"
+                                        Style="{StaticResource CaptionSecondaryStyle}"
+                                        Text="{x:Bind TopicName}"
+                                        Visibility="{x:Bind HasTopic}" />
+                                    <TextBlock
+                                        Opacity="0.8"
                                         Style="{StaticResource BodyWrapStyle}"
                                         Text="{x:Bind DescriptionPreview}"
                                         Visibility="{x:Bind DescriptionPreview, Converter={StaticResource NullOrEmptyToVisibility}}" />
@@ -59,6 +89,11 @@
                                         Style="{StaticResource CaptionSecondaryStyle}"
                                         Text="{x:Bind MaterialsText}"
                                         Visibility="{x:Bind MaterialsText, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource SuccessTextBrush}"
+                                        Style="{StaticResource CaptionSecondaryStyle}"
+                                        Text="{x:Bind BadgeText}"
+                                        Visibility="{x:Bind HasBadge}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Top">
                                     <TextBlock
@@ -67,7 +102,7 @@
                                     <HyperlinkButton
                                         HorizontalAlignment="Right"
                                         Command="{x:Bind OpenCommand}"
-                                        Content="Подробнее" />
+                                        Content="{x:Bind loc:L.T('Assignments_Details')}" />
                                 </StackPanel>
                             </Grid>
                         </Border>

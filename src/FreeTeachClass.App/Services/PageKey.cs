@@ -8,6 +8,8 @@ public enum PageKey
     Courses,
     Assignments,
     AssignmentDetail,
+    Announcements,
+    UpcomingLessons,
     Plan,
     Assistant,
     Achievements,

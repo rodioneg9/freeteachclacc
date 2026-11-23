@@ -1,10 +1,12 @@
 # FreeTeachClass
 
 Нативное Windows-приложение — «умный» клиент Google Classroom для ученика и учителя:
-загружает курсы и задания через официальный Google Classroom API, кэширует их локально
-и показывает в удобном интерфейсе (WinUI 3). Сейчас — первый MVP: OAuth-вход,
-синхронизация, дашборд, список предметов и заданий, просмотр задания целиком
-(описание и вложения). AI-функции, XP и достижения
+загружает курсы, задания, темы и объявления через официальный Google Classroom API,
+кэширует их локально и показывает в удобном интерфейсе (WinUI 3). Сейчас — MVP:
+OAuth-вход, синхронизация, дашборд, список предметов и заданий с расширенными
+фильтрами, просмотр задания целиком, лента объявлений курсов, автоматическое
+распознавание приглашений на онлайн-уроки из объявлений («Предстоящие уроки»)
+и список подтверждённых уроков («План»). AI-функции, XP и достижения
 на этом этапе намеренно не реализованы.
 
 Это не сайт и не Electron: обычный .NET/WinUI 3 процесс, запускающийся как
@@ -14,22 +16,28 @@
 
 Четыре слоя, зависимость всегда «внутрь», UI никогда не ходит в Google API напрямую:
 
-```
+```text
 src/
-├── FreeTeachClass.Domain          # Модели (User, Course, Assignment, CourseMaterial)
-│                                  # и интерфейсы: IClassroomDataSource, ILocalDataStore,
-│                                  # ISecureTokenStore. Никаких зависимостей.
+├── FreeTeachClass.Domain          # Модели (User, Course, Assignment, CourseMaterial,
+│                                  # Announcement, CourseTopic, StudentSubmissionSummary,
+│                                  # UpcomingLesson) и интерфейсы: IClassroomDataSource,
+│                                  # ILocalDataStore, ISecureTokenStore. Никаких зависимостей.
 ├── FreeTeachClass.Application     # Сервисы и сценарии: ClassroomSyncService,
-│                                  # DashboardService, AuthenticationService.
+│                                  # DashboardService, AuthenticationService,
+│                                  # AssignmentFilterService (фильтры/сортировки заданий),
+│                                  # LessonInvitationParser (распознавание приглашений
+│                                  # на онлайн-уроки), UpcomingLessonMerger (дедупликация).
 │                                  # Определяет контракты IGoogleAuthGateway и др.
 ├── FreeTeachClass.Infrastructure  # Реализации: GoogleAuthGateway (OAuth 2.0 +
-│                                  # PKCE), GoogleClassroomDataSource (Classroom API),
+│                                  # PKCE), GoogleClassroomDataSource (Classroom API:
+│                                  # курсы, coursework, темы, объявления, submission states),
 │                                  # GoogleClassroomMapper, JsonLocalDataStore,
 │                                  # DpapiTokenStore (DPAPI Windows).
 └── FreeTeachClass.App             # WinUI 3 / MVVM: страницы, ViewModel’и, DI,
-                                   # навигация, тема, лог-файл, crash-лог.
+                                   # навигация, тема, лог-файл, crash-лог,
+                                   # локализация (Strings\ru|uk|en\Resources.resw).
 tests/
-├── FreeTeachClass.Application.Tests   # Юнит-тесты синхронизации и сервисов
+├── FreeTeachClass.Application.Tests   # Юнит-тесты синхронизации, фильтров и парсера
 └── FreeTeachClass.Infrastructure.Tests # Маппинг API, JSON-хранилище, DPAPI-токены
 ```
 
@@ -54,7 +62,7 @@ Google Classroom API → IClassroomDataSource → ClassroomSyncService (Applicat
 | DI / логирование | Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.Logging |
 | Google API | `Google.Apis.Classroom.v1` (официальный клиент) |
 | OAuth 2.0 | Системный браузер + loopback-редирект + PKCE (для installed apps) |
-| Тесты | xunit (41 тест) |
+| Тесты | xunit (124 теста: 81 Application + 43 Infrastructure) |
 | Сборка | .NET SDK 10 (нужен для сборки), решение `FreeTeachClass.slnx` |
 
 ## Сборка и запуск
@@ -80,7 +88,7 @@ dotnet build FreeTeachClass.slnx -c Debug -p:Platform=x64
 dotnet test FreeTeachClass.slnx -c Debug -p:Platform=x64
 ```
 
-Ожидаемый результат: `Failed: 0` для обоих тестовых проектов (12 + 29 = 41 тестов).
+Ожидаемый результат: `Failed: 0` для обоих тестовых проектов (81 + 43 = 124 тестов).
 
 ## Настройка Google Cloud и OAuth
 
@@ -109,6 +117,8 @@ dotnet test FreeTeachClass.slnx -c Debug -p:Platform=x64
    | `https://www.googleapis.com/auth/userinfo.email` | E-mail пользователя |
    | `https://www.googleapis.com/auth/classroom.courses.readonly` | Список курсов |
    | `https://www.googleapis.com/auth/classroom.coursework.me.readonly` | Задания, назначенные пользователю |
+   | `https://www.googleapis.com/auth/classroom.announcements.readonly` | Объявления курсов |
+   | `https://www.googleapis.com/auth/classroom.topics.readonly` | Темы курсов (фильтр заданий по темам) |
 
    Никаких write-скоупов не используется — приложение ничего не меняет в Classroom.
 
@@ -191,7 +201,7 @@ public static class GoogleOAuthDefaults
 
 | Файл/папка | Назначение |
 |---|---|
-| `cache\` | JSON-кэш курсов/заданий (заполняется синхронизацией) |
+| `cache\` | JSON-кэш курсов, заданий, тем, объявлений, состояний сдачи и уроков (заполняется синхронизацией) |
 | `tokens.dat` | Токены OAuth, зашифрованные DPAPI |
 | `ui-settings.json` | Настройки интерфейса (тема и т.п.) |
 | `crash.log` | Последний шанс лога: необработанные исключения (без токенов и PII) |
@@ -203,14 +213,51 @@ public static class GoogleOAuthDefaults
 - **Welcome** — вход через Google или подсказка по настройке OAuth.
 - **Dashboard** — статус синхронизации, ближайшие задания, сводка по курсам.
 - **Courses** — список предметов.
-- **Assignments** — задания с фильтром по предмету.
+- **Assignments** — задания с комбинируемыми фильтрами: курс, тема
+  («По темам», включая «без темы»), статус (Все / Новые / Невыполненные /
+  Выполненные / Просроченные) и сортировка (по сроку сдачи — работы без
+  дедлайна всегда в конце — или по дате публикации). «Новые» — задания,
+  опубликованные за последние 7 дней, сортировка по дате публикации
+  (не путается со сроком сдачи).
+- **Announcements** — лента объявлений всех курсов: курс, автор, текст,
+  дата, материалы/ссылки, кнопка «открыть исходное объявление»;
+  фильтр по курсам, сортировка от новых к старым.
+- **Upcoming lessons** — уроки, автоматически распознанные в объявлениях
+  (даты вида 16.11.26 / 16/11/2026 или «16 листопада», время «13.10» /
+  «13:10» / «о 13 10», ссылки Meet/Zoom/Teams/Jitsi, текст ru/uk).
+  Распознанное попадает сюда как черновик и попадает в «План» только после
+  подтверждения или исправления пользователем; неоднозначные распознавания
+  помечены и требуют ручного подтверждения; при повторной синхронизации
+  дубли не создаются, а подтверждённые и отклонённые уроки не перетираются.
 - **Assignment detail** — полное описание задания и вложения. Ссылки в заголовке,
   описании и вложениях кликабельны и открываются в браузере.
+- **Plan** — подтверждённые уроки; кнопка «В Google Calendar» открывает
+  браузер с готовой template-ссылкой события (без новых скоупов).
 - **Settings** — тема, повторная синхронизация, выход.
-- **Plan / AI-помощник / Achievements** — заглушки (этапы следующих версий).
+- **AI-помощник / Achievements** — заглушки (этапы следующих версий).
+
+## Локализация
+
+Интерфейс локализован через `.resw`-ресурсы (`Strings\ru|uk|en\Resources.resw`).
+Язык следует языковым настройкам Windows (без переключателя внутри приложения),
+«en» — запасной. Основные новые экраны и элементы переведены полностью; часть
+более старых строк пока осталась только в русской версии (например, тексты на
+Dashboard и отдельные подписи) — их перенос в ресурсы выполняется постепенно.
 
 ## Ограничения MVP
 
 - Только чтение данных Google Classroom (нет создания/изменения заданий).
 - AI-функции, XP и достижения не реализованы (следующие этапы).
 - Синхронизация курсов и заданий публикуемых в курсах; черновики не отображаются.
+- Имя автора объявления определяется best-effort через `userProfiles.get`:
+  на некоторых аккаунтах Google возвращает 403 — тогда автор показывается
+  как «неизвестный».
+- Даты в объявлениях распознаются только с годом (`16.11.26`, `16/11/2026`,
+  `16 листопада 2026`) или по названию месяца; «16.11» без года намеренно
+  не считается датой, чтобы не путать дату со временем.
+- Ссылки на неизвестные платформы считаются приглашением на урок только при
+  наличии «урочных» слов в тексте («урок», «заняття», «консультация»…);
+  такие распознавания помечаются как неоднозначные.
+- «План» — внутренний список подтверждённых уроков; экспорт в Google Calendar
+  выполняется через ссылку-шаблон события в браузере, без записи в календарь
+  через API.
