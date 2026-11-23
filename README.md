@@ -9,12 +9,13 @@ OAuth-вход, синхронизация, дашборд, список пре�
 и список подтверждённых уроков («План»). AI-функции, XP и достижения
 на этом этапе намеренно не реализованы.
 
-Это не сайт и не Electron: обычный .NET/WinUI 3 процесс, запускающийся как
-обычная Windows-программа (self-contained, отдельная установка .NET не нужна).
+This is neither a web app nor an Electron-based application; it is a standard .NET/WinUI 3 process
+that runs as a native Windows program (self-contained—no separate .NET installation required).
 
-## Архитектура
+## Architecture
 
-Четыре слоя, зависимость всегда «внутрь», UI никогда не ходит в Google API напрямую:
+The architecture consists of four layers, with dependencies always pointing inward.
+The UI layer never interacts with the Google API directly:
 
 ```text
 src/
@@ -39,24 +40,21 @@ src/
 tests/
 ├── FreeTeachClass.Application.Tests   # Юнит-тесты синхронизации, фильтров и парсера
 └── FreeTeachClass.Infrastructure.Tests # Маппинг API, JSON-хранилище, DPAPI-токены
-```
 
-Поток данных синхронизации:
+Synchronization data flow:
 
 ```
 Google Classroom API → IClassroomDataSource → ClassroomSyncService (Application)
-    → ILocalDataStore (JSON-кэш в %LOCALAPPDATA%) → ViewModel → UI
+→ ILocalDataStore (JSON cache in %LOCALAPPDATA%) → ViewModel → UI
 ```
 
-Экраны читают кэш, а не API: Google вызывается только при ручной/фоновой
-синхронизации, поэтому открытие страницы не «долгое» и не упирается в квоты API.
-Все внешние зависимости подключены через интерфейсы — реализации взаимозаменяемы.
+Screens read from the cache rather than the API; Google is only called during manual or background synchronization. This ensures that opening a page is not "slow" and avoids hitting API quota limits. All external dependencies are injected via interfaces, making their implementations interchangeable.
 
-## Стек
+## Stack
 
-| Компонент | Выбор |
+| Component | Choice |
 |---|---|
-| Рантайм | .NET 8 (приложение self-contained, включая Windows App SDK) |
+| Runtime | .NET 8 (self-contained application, including Windows App SDK) |
 | UI | WinUI 3 + Windows App SDK 2.5.1, MVVM |
 | MVVM | CommunityToolkit.Mvvm 8.4 |
 | DI / логирование | Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.Logging |
@@ -65,24 +63,22 @@ Google Classroom API → IClassroomDataSource → ClassroomSyncService (Applicat
 | Тесты | xunit (124 теста: 81 Application + 43 Infrastructure) |
 | Сборка | .NET SDK 10 (нужен для сборки), решение `FreeTeachClass.slnx` |
 
-## Сборка и запуск
+## Build and Run
 
-Требования: Windows 10 (1809+), .NET SDK 10.x (для сборки; для запуска SDK не нужен).
-
-```powershell
-# Сборка всего решения
+Requirements: Windows 10 (1809+), .NET SDK 10.x (required for building; not needed for running the application). ```powershell
+# Build the entire solution
 dotnet build FreeTeachClass.slnx -c Debug -p:Platform=x64
 
-# Запуск (проверенный путь сборки решения)
+# Run (verified build output path)
 .\src\FreeTeachClass.App\bin\Debug\net8.0-windows10.0.19041.0\win-x64\FreeTeachClass.App.exe
 ```
 
-> Замечание: при сборке проекта напрямую
-> (`dotnet build src\FreeTeachClass.App\FreeTeachClass.App.csproj -c Debug -p:Platform=x64`)
-> выход лежит в `bin\x64\Debug\...`. Оба каталога — валидная сборка; убедиться, что
-> exe свежий, можно по времени файла (и в случае сомнений просто пересоберите решение).
+> Note: If you build the project directly
+> (`dotnet build src\FreeTeachClass.App\FreeTeachClass.App.csproj -c Debug -p:Platform=x64`),
+> the output will be located in `bin\x64\Debug\...`. Both directories contain a valid build; you can verify that the
+> .exe file is up-to-date by checking its timestamp (if in doubt, simply rebuild the solution).
 
-Тесты:
+Tests:
 
 ```powershell
 dotnet test FreeTeachClass.slnx -c Debug -p:Platform=x64
@@ -90,25 +86,24 @@ dotnet test FreeTeachClass.slnx -c Debug -p:Platform=x64
 
 Ожидаемый результат: `Failed: 0` для обоих тестовых проектов (81 + 43 = 124 тестов).
 
-## Настройка Google Cloud и OAuth
+## Google Cloud and OAuth Setup
 
-Приложение без OAuth-креденшелов запускается и показывает экран входа с подсказкой;
-вход в Google доступен после одноразовой настройки.
+The application can be launched without OAuth credentials; it will display a login screen with a prompt.
+Google login becomes available after a one-time setup process.
 
-### 1. Проект Google Cloud
+### 1. Google Cloud Project
 
-1. Откройте <https://console.cloud.google.com/> и создайте новый проект.
-2. **APIs & Services → Library** → включите **Google Classroom API**.
-   (Google People API не нужен: почта и имя берутся из OpenID Connect userinfo.)
+1. Open <https://console.cloud.google.com/> and create a new project.
+2. Go to **APIs & Services → Library** and enable the **Google Classroom API**. 
+(The Google People API is not required; the email address and name are retrieved via OpenID Connect userinfo.)
 
-### 2. OAuth-консентент
+### 2. OAuth Consent Screen
 
-1. **APIs & Services → OAuth consent screen**:
-   тип **External**, заполните имя приложения, e-mail поддержки.
-2. **Test users** → добавьте Google-аккаунты, которыми будете пользоваться
-   (пока приложение в статусе Testing, другие аккаунты не смогут войти).
-3. **Scopes → Add or remove scopes** — добавьте ровно эти (минимальный набор,
-   только чтение; проверен по официальной документации Google, 2026-10):
+1. Go to **APIs & Services → OAuth consent screen**:
+Select the **External** user type, then provide an application name and a support email address. 2. **Test users** → add the Google accounts you intend to use
+(while the application is in "Testing" status, other accounts will not be able to sign in).
+3. **Scopes → Add or remove scopes** — add exactly these (the minimum set,
+read-only; verified against official Google documentation, as of October 2026):
 
    | Scope | Зачем |
    |---|---|
@@ -120,95 +115,82 @@ dotnet test FreeTeachClass.slnx -c Debug -p:Platform=x64
    | `https://www.googleapis.com/auth/classroom.announcements.readonly` | Объявления курсов |
    | `https://www.googleapis.com/auth/classroom.topics.readonly` | Темы курсов (фильтр заданий по темам) |
 
-   Никаких write-скоупов не используется — приложение ничего не меняет в Classroom.
+No "write" scopes are used — the application does not modify anything in Classroom. 
 
-### 3. OAuth-клиент
+### 3. OAuth Client
 
 1. **APIs & Services → Credentials → Create credentials → OAuth client ID**.
-2. Тип приложения: **Desktop app**.
-3. Скопируйте Client ID и Client secret.
+2. Application type: **Desktop app**.
+3. Copy the Client ID and Client secret.
 
-Официальная документация:
+Official documentation:
 [OAuth 2.0 for installed apps](https://developers.google.com/identity/protocols/oauth2/native-app),
 [Google Classroom API](https://developers.google.com/classroom/reference/rest).
 
-## Передача OAuth-креденшелов приложению
+## Providing OAuth Credentials to the Application
 
-Три способа (порядок загрузки: переменные окружения → файл → код). Первый
-непустой вариант и определяет настройки приложения.
+There are three methods (in order of precedence: environment variables → file → source code). The first non-empty option determines the application's configuration.
 
-**Вариант A — переменные окружения:**
+**Option A — Environment Variables:**
 
 ```powershell
 $env:FREETEACHCLASS_GOOGLE_CLIENT_ID = "<client-id>.apps.googleusercontent.com"
 $env:FREETEACHCLASS_GOOGLE_CLIENT_SECRET = "<client-secret>"
 ```
 
-**Вариант B — файл** `%LOCALAPPDATA%\FreeTeachClass\oauth-client.json`
-(формат Google-клиента; принимается и «плоский» вид
-`{"clientId": "…", "clientSecret": "…"}`):
+**Option B — File:** `%LOCALAPPDATA%\FreeTeachClass\oauth-client.json`
+(uses the standard Google client format; a "flat" structure—`{"clientId": "…", "clientSecret": "…"}`—is also accepted):
 
 ```json
 {
-  "installed": {
-    "client_id": "<client-id>.apps.googleusercontent.com",
-    "client_secret": "<client-secret>"
-  }
+"installed": {
+"client_id": "<client-id>.apps.googleusercontent.com",
+"client_secret": "<client-secret>"
+}
 }
 ```
 
-Этот файл (и каталог `%LOCALAPPDATA%\FreeTeachClass\` целиком) исключён из git через
-`.gitignore`.
+This file (and the entire `%LOCALAPPDATA%\FreeTeachClass\` directory) is excluded from Git via `.gitignore`.
 
-**Вариант C — прямо в коде** (для сборки «под себя», без файла и переменных
-окружения). Откройте файл
-`src/FreeTeachClass.Infrastructure/Google/GoogleOAuthDefaults.cs` и впишите
-значения из Google Cloud Console:
+**Option C — Directly in the source code** (for custom builds that do not rely on external files or environment variables). Open the file
+`src/FreeTeachClass.Infrastructure/Google/GoogleOAuthDefaults.cs` and enter the
+values ​​from the Google Cloud Console:
 
 ```csharp
 public static class GoogleOAuthDefaults
 {
-    public static string ClientId { get; set; } = "<client-id>.apps.googleusercontent.com";
-    public static string? ClientSecret { get; set; } = "<client-secret>";
+public static string ClientId { get; set; } = "<client-id>.apps.googleusercontent.com"; 
+public static string? ClientSecret { get; set; } = "<client-id>";
 }
 ```
 
-После правки пересоберите приложение — вход заработает сразу, экран настроек
-и дизайн не меняются.
+After making these changes, rebuild the application; the sign-in feature will work immediately. The settings screen and the application design remain unchanged.
 
-> Оговорка по безопасности: для desktop-клиента client secret Google считает
-> несекретным (public client не может хранить секреты), а подпись запросов всё
-> равно выполняется на серверах Google. Встраивание в код удобно для личного
-> использования, но для публичной раздачи приложения варианты A и B
-> предпочтительнее.
+> Security note: For a desktop client, Google considers the "client secret" to be non-sensitive (as a "public client" cannot securely store secrets), and request signing is handled by Google's servers regardless. While embedding these values ​​in the code is convenient for personal use, options A and B are preferable if you intend to distribute the application publicly.
 
-Пустые или «заглушечные» значения (`<client-id>`, `PASTE_ME`, `YOUR_…` и т.п.)
-игнорируются: приложение в этом случае запускается как обычно и показывает
-на экране входа подсказку по настройке OAuth.
+Empty or placeholder values ​​(such as `<client-id>`, `PASTE_ME`, `YOUR_…`, etc.)
+are ignored; in such cases, the application will launch as usual and display a prompt on the sign-in screen explaining how to configure OAuth.
 
-### Что происходит при входе
+## What happens during sign-in
 
-- Открывается системный браузер (учётные данные Google вводятся только на сайте
-  Google — пароль приложение никогда не запрашивает и не хранит).
-- Redirect идёт на локальный loopback-адрес (`http://127.0.0.1:<порт>/`),
-  авторизация — по OAuth 2.0 для installed apps с PKCE.
-- Токены сохраняются только в защищённом хранилище Windows (DPAPI, текущий
-  пользователь); токены и личные данные никогда не пишутся в логи в открытом виде.
+- The system browser opens (Google credentials are entered exclusively on Google's website—the application never requests or stores your password).
+- The flow redirects to a local loopback address (`http://127.0.0.1:<port>/`), using the OAuth 2.0 authorization flow for installed applications with PKCE.
+- Tokens are stored only within secure Windows storage (DPAPI, scoped to the current user); tokens and personal data are never written to logs in plaintext.
 
-## Локальные данные
+## Local Data
 
-Каталог `%LOCALAPPDATA%\FreeTeachClass\`:
+Directory: `%LOCALAPPDATA%\FreeTeachClass\`
 
-| Файл/папка | Назначение |
+| File/Folder | Purpose |
 |---|---|
 | `cache\` | JSON-кэш курсов, заданий, тем, объявлений, состояний сдачи и уроков (заполняется синхронизацией) |
 | `tokens.dat` | Токены OAuth, зашифрованные DPAPI |
 | `ui-settings.json` | Настройки интерфейса (тема и т.п.) |
 | `crash.log` | Последний шанс лога: необработанные исключения (без токенов и PII) |
-| `app-ГГГГММДД.log` | Обычный ход работы (уровень Information и выше, без чувствительных данных) |
+| `app-YYYYMMDD.log` | Обычный ход работы (уровень Information и выше, без чувствительных данных) |
 | `oauth-client.json` | OAuth-клиент (создаётся вами, в репозиторий не попадает) |
 
-## Структура экранов (MVP)
+## Screen Structure (MVP)
 
 - **Welcome** — вход через Google или подсказка по настройке OAuth.
 - **Dashboard** — статус синхронизации, ближайшие задания, сводка по курсам.
@@ -244,7 +226,7 @@ public static class GoogleOAuthDefaults
 более старых строк пока осталась только в русской версии (например, тексты на
 Dashboard и отдельные подписи) — их перенос в ресурсы выполняется постепенно.
 
-## Ограничения MVP
+## MVP Limitations
 
 - Только чтение данных Google Classroom (нет создания/изменения заданий).
 - AI-функции, XP и достижения не реализованы (следующие этапы).
@@ -257,7 +239,7 @@ Dashboard и отдельные подписи) — их перенос в ре�
   не считается датой, чтобы не путать дату со временем.
 - Ссылки на неизвестные платформы считаются приглашением на урок только при
   наличии «урочных» слов в тексте («урок», «заняття», «консультация»…);
-  такие распознавания помечаются как неоднозначные.
+  такие распознавания помечаются как неоднозначными.
 - «План» — внутренний список подтверждённых уроков; экспорт в Google Calendar
   выполняется через ссылку-шаблон события в браузере, без записи в календарь
   через API.
