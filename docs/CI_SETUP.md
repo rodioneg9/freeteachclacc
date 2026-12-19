@@ -40,7 +40,7 @@ on:
 
 ---
 
-## 3. Required SDKs & Workloads
+## 3. Required SDKs & Dependencies
 
 ### .NET SDK
 | Project Layer | Target Framework | Required SDK |
@@ -54,13 +54,11 @@ on:
 
 **Workflow installs:** `.NET 10.0 SDK` (can build net8.0 and net10.0 projects)
 
-### Windows App SDK Workload
+### Windows App SDK
 - **Required for:** `FreeTeachClass.App` project (WinUI 3)
 - **Package:** `Microsoft.WindowsAppSDK` 2.5.1
-- **Workload ID:** `microsoft-windows-app-sdk`
-- **Install command:** `dotnet workload install microsoft-windows-app-sdk`
-
-> The `windows-latest` GitHub runner includes Visual Studio 2022 with Windows App SDK workloads pre-installed, but explicit installation ensures the correct version (2.5.1) is available.
+- **Provisioning:** Restored from NuGet with the project dependencies; no .NET workload install is required.
+- **Runner requirement:** A Windows runner with the Windows SDK and Visual Studio build tools for WinUI 3.
 
 ---
 
@@ -148,7 +146,7 @@ Configure branch protection rules for `main`:
 
 | Limitation | Impact | Mitigation |
 |------------|--------|------------|
-| **Windows-only build** | App project requires Windows App SDK workload | `windows-latest` runner used; cannot run on Linux/macOS |
+| **Windows-only build** | App project requires Windows SDK and WinUI 3 build tools | `windows-latest` runner used; cannot run on Linux/macOS |
 | **Self-contained App** | `WindowsAppSDKSelfContained=true` increases build time/artifact size | Acceptable for CI; consider separate packaging job later |
 | **Test projects on net10.0** | Requires .NET 10 SDK (preview/RC as of 2026) | Explicitly installed in workflow |
 | **No code coverage** | Coverage not collected | Add `coverlet.collector` + `ReportGenerator` in future |
@@ -158,13 +156,6 @@ Configure branch protection rules for `main`:
 ---
 
 ## 8. Troubleshooting
-
-### Build Fails with "Windows App SDK workload not found"
-```bash
-# Ensure workload is installed
-dotnet workload install microsoft-windows-app-sdk
-dotnet workload list
-```
 
 ### Tests Fail on net10.0
 ```bash
@@ -223,7 +214,7 @@ After workflow runs on GitHub:
 - [ ] `validate` job passes (YAML syntax)
 - [ ] `build-and-test` job runs on `windows-latest`
 - [ ] .NET 10 SDK installs successfully
-- [ ] Windows App SDK workload installs successfully
+- [ ] Windows App SDK NuGet package restores successfully
 - [ ] `dotnet restore` completes without errors
 - [ ] `dotnet build` succeeds for all 6 projects
 - [ ] Application tests: 81 passed
