@@ -1,0 +1,193 @@
+<Page
+    x:Class="FreeTeachClass.App.Views.AssignmentDetailPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:FreeTeachClass.App.Controls"
+    xmlns:controlsSpruce="using:FreeTeachClass.App.Controls.Spruce"
+    xmlns:loc="using:FreeTeachClass.App.Services"
+    xmlns:vm="using:FreeTeachClass.App.ViewModels">
+
+    <ScrollViewer
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        VerticalScrollBarVisibility="Auto">
+        <StackPanel
+            MaxWidth="1100"
+            Padding="32,24,32,24"
+            HorizontalAlignment="Stretch"
+            Spacing="24">
+
+            <!-- Back -->
+            <Button
+                HorizontalAlignment="Left"
+                Command="{x:Bind ViewModel.BackCommand}"
+                Content="{x:Bind loc:L.T('Common_BackToAssignments')}"
+                Style="{StaticResource SpruceIconButton}" />
+
+            <TextBlock
+                Opacity="0.6"
+                Style="{StaticResource SpruceBodyTextStyle}"
+                Text="{x:Bind loc:L.T('Detail_NoSelection')}"
+                Visibility="{x:Bind ViewModel.HasAssignment, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibility}}" />
+
+            <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.HasAssignment, Mode=OneWay, Converter={StaticResource BooleanToVisibility}}">
+
+                <!-- Title & course metadata -->
+                <TextBlock
+                    Style="{StaticResource SprucePageTitleTextStyle}"
+                    Text="{x:Bind ViewModel.Title, Mode=OneWay}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Style="{StaticResource CaptionSecondaryStyle}" Text="{x:Bind ViewModel.CourseName, Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource CaptionSecondaryStyle}" Text="{x:Bind ViewModel.DueText, Mode=OneWay}" />
+                    <TextBlock
+                        Style="{StaticResource CaptionSecondaryStyle}"
+                        Text="{x:Bind ViewModel.WorkTypeText, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.WorkTypeText, Mode=OneWay, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                    <TextBlock
+                        Style="{StaticResource CaptionSecondaryStyle}"
+                        Text="{x:Bind ViewModel.MaxPointsText, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.MaxPointsText, Mode=OneWay, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                </StackPanel>
+
+                <!-- Submission status (read-only) -->
+                <Border Style="{StaticResource AppCard}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Style="{StaticResource SpruceSectionTitleTextStyle}" Text="{x:Bind loc:L.T('Detail_SubmissionStatus')}" />
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Style="{StaticResource SpruceBodyTextStyle}"
+                                Text="{x:Bind ViewModel.SubmissionStatusText, Mode=OneWay}"
+                                VerticalAlignment="Center" />
+                            <ProgressRing
+                                Grid.Column="1"
+                                Width="24"
+                                Height="24"
+                                IsActive="{x:Bind ViewModel.IsSubmissionBusy, Mode=OneWay}" />
+                        </Grid>
+                        <TextBlock
+                            Style="{StaticResource CaptionSecondaryStyle}"
+                            Text="{x:Bind loc:L.T('Detail_StatusRefreshHint')}" />
+
+                        <StackPanel
+                            Spacing="4"
+                            Visibility="{x:Bind ViewModel.HasExistingAttachments, Mode=OneWay, Converter={StaticResource BooleanToVisibility}}">
+                            <TextBlock Style="{StaticResource CaptionSecondaryStyle}" Text="{x:Bind loc:L.T('Detail_Attached')}" />
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.SubmissionAttachments, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AssignmentMaterialViewModel">
+                                        <Grid Margin="0,2,0,2">
+                                            <HyperlinkButton
+                                                Content="{x:Bind Title}"
+                                                NavigateUri="{x:Bind LinkUri}"
+                                                Visibility="{x:Bind IsLink, Converter={StaticResource BooleanToVisibility}}" />
+                                            <TextBlock
+                                                Style="{StaticResource SpruceBodyTextStyle}"
+                                                Text="{x:Bind Title}"
+                                                Visibility="{x:Bind IsLink, Converter={StaticResource InverseBooleanToVisibility}}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <InfoBar
+                            IsClosable="False"
+                            IsOpen="{x:Bind ViewModel.HasSubmissionWarning, Mode=OneWay}"
+                            Message="{x:Bind ViewModel.SubmissionWarning, Mode=OneWay}"
+                            Severity="Warning"
+                            Title="{x:Bind loc:L.T('Detail_WarningTitle')}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Primary action: Open in Google Classroom (validated external link only) -->
+                <Border Style="{StaticResource AppCard}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Style="{StaticResource SpruceSectionTitleTextStyle}" Text="{x:Bind loc:L.T('Detail_Submission')}" />
+                        <Button
+                            HorizontalAlignment="Left"
+                            Click="OnOpenInClassroomClick"
+                            Content="{x:Bind loc:L.T('Detail_OpenInGoogleClassroom')}"
+                            IsEnabled="{x:Bind ViewModel.HasClassroomLink, Mode=OneWay}"
+                            Style="{StaticResource SpruceAccentButton}" />
+                        <TextBlock
+                            Style="{StaticResource CaptionSecondaryStyle}"
+                            Text="{x:Bind loc:L.T('Detail_ClassroomSubmissionHint')}" />
+                        <InfoBar
+                            IsClosable="False"
+                            IsOpen="{x:Bind ViewModel.HasClassroomLinkWarning, Mode=OneWay}"
+                            Message="{x:Bind ViewModel.ClassroomLinkWarning, Mode=OneWay}"
+                            Severity="Warning"
+                            Title="{x:Bind loc:L.T('Detail_WarningTitle')}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Ask AI (secondary) -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button
+                        Command="{x:Bind ViewModel.AskAssistantCommand}"
+                        Content="{x:Bind loc:L.T('Detail_AskAi')}"
+                        Style="{StaticResource SpruceGhostButton}" />
+                </StackPanel>
+
+                <!-- Description -->
+                <Border Style="{StaticResource AppCard}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Style="{StaticResource SpruceSectionTitleTextStyle}" Text="{x:Bind loc:L.T('Detail_Description')}" />
+                        <controls:LinkTextBlock Text="{x:Bind ViewModel.Description, Mode=OneWay}" />
+                        <TextBlock
+                            Opacity="0.6"
+                            Style="{StaticResource SpruceBodyTextStyle}"
+                            Text="{x:Bind loc:L.T('Detail_NoDescription')}"
+                            Visibility="{x:Bind ViewModel.HasDescription, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibility}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Materials -->
+                <Border
+                    Style="{StaticResource AppCard}"
+                    Visibility="{x:Bind ViewModel.HasMaterials, Mode=OneWay, Converter={StaticResource BooleanToVisibility}}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Style="{StaticResource SpruceSectionTitleTextStyle}" Text="{x:Bind loc:L.T('Detail_Attachments')}" />
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.Materials, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AssignmentMaterialViewModel">
+                                    <Grid Margin="0,4,0,4" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Spacing="2">
+                                            <HyperlinkButton
+                                                Content="{x:Bind Title}"
+                                                NavigateUri="{x:Bind LinkUri}"
+                                                Visibility="{x:Bind IsLink, Converter={StaticResource BooleanToVisibility}}" />
+                                            <TextBlock
+                                                Style="{StaticResource SpruceBodyTextStyle}"
+                                                Text="{x:Bind Title}"
+                                                Visibility="{x:Bind IsLink, Converter={StaticResource InverseBooleanToVisibility}}" />
+                                            <TextBlock
+                                                Style="{StaticResource CaptionSecondaryStyle}"
+                                                Text="{x:Bind HostText}"
+                                                Visibility="{x:Bind HostText, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource CaptionSecondaryStyle}"
+                                            Text="{x:Bind KindText}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,147 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ================================================================
+         Spruce reusable component styles. All colors/sizes resolve through
+         Spruce theme tokens (ThemeResource), so Light/Dark/System switching
+         updates every instance live. No raw hex values in page XAML. ====== -->
+
+    <!-- ============================ Cards ============================== -->
+
+    <Style x:Key="AppCard" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SurfaceBase}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource BorderSubtle}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource SpruceRadiusMD}" />
+        <Setter Property="Padding" Value="20" />
+    </Style>
+
+    <Style x:Key="AppCard.Raised" TargetType="Border" BasedOn="{StaticResource AppCard}">
+        <Setter Property="Background" Value="{ThemeResource SurfaceRaised}" />
+        <Setter Property="Padding" Value="20" />
+    </Style>
+
+    <Style x:Key="AppCard.Interactive" TargetType="Border" BasedOn="{StaticResource AppCard}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <!-- ============================ Buttons ============================ -->
+
+    <Style x:Key="SpruceAccentButton" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource AccentPrimary}" />
+        <Setter Property="Foreground" Value="{ThemeResource OnAccent}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource AccentPrimary}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource SpruceRadiusSM}" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="FontFamily" Value="{StaticResource SpruceFontFamily}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MinHeight" Value="40" />
+    </Style>
+
+    <Style x:Key="SpruceGhostButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource TextPrimary}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource BorderSubtle}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource SpruceRadiusSM}" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="FontFamily" Value="{StaticResource SpruceFontFamily}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Regular" />
+        <Setter Property="MinHeight" Value="40" />
+    </Style>
+
+    <Style x:Key="SpruceIconButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="CornerRadius" Value="{StaticResource SpruceRadiusSM}" />
+        <Setter Property="MinWidth" Value="40" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="FontFamily" Value="{StaticResource SpruceFontFamily}" />
+        <Setter Property="FontSize" Value="20" />
+    </Style>
+
+    <!-- ============================ Inputs ============================= -->
+
+    <Style x:Key="SpruceTextInput" TargetType="TextBox">
+        <Setter Property="Background" Value="{ThemeResource SurfaceBase}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource BorderStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource SpruceRadiusSM}" />
+        <Setter Property="Padding" Value="10,10" />
+        <Setter Property="FontFamily" Value="{StaticResource SpruceFontFamily}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinHeight" Value="40" />
+    </Style>
+
+    <Style x:Key="SprucePasswordInput" TargetType="PasswordBox">
+        <Setter Property="Background" Value="{ThemeResource SurfaceBase}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource BorderStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource SpruceRadiusSM}" />
+        <Setter Property="Padding" Value="10,10" />
+        <Setter Property="FontFamily" Value="{StaticResource SpruceFontFamily}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinHeight" Value="40" />
+    </Style>
+
+    <!-- ============================ Status badge ======================= -->
+
+    <Style x:Key="StatusBadge" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource SpruceFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="16" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
+    <Style x:Key="StatusBadge.Success" TargetType="TextBlock" BasedOn="{StaticResource StatusBadge}">
+        <Setter Property="Foreground" Value="{ThemeResource Success}" />
+    </Style>
+    <Style x:Key="StatusBadge.Warning" TargetType="TextBlock" BasedOn="{StaticResource StatusBadge}">
+        <Setter Property="Foreground" Value="{ThemeResource Warning}" />
+    </Style>
+    <Style x:Key="StatusBadge.Danger" TargetType="TextBlock" BasedOn="{StaticResource StatusBadge}">
+        <Setter Property="Foreground" Value="{ThemeResource Danger}" />
+    </Style>
+    <Style x:Key="StatusBadge.Info" TargetType="TextBlock" BasedOn="{StaticResource StatusBadge}">
+        <Setter Property="Foreground" Value="{ThemeResource Info}" />
+    </Style>
+    <Style x:Key="StatusBadge.Accent" TargetType="TextBlock" BasedOn="{StaticResource StatusBadge}">
+        <Setter Property="Foreground" Value="{ThemeResource AccentPrimary}" />
+    </Style>
+    <Style x:Key="StatusBadge.Neutral" TargetType="TextBlock" BasedOn="{StaticResource StatusBadge}">
+        <Setter Property="Foreground" Value="{ThemeResource TextTertiary}" />
+    </Style>
+
+    <!-- ============================ Navigation items =================== -->
+
+    <Style x:Key="NavItemStyle" TargetType="NavigationViewItem">
+        <Setter Property="FontFamily" Value="{StaticResource SpruceFontFamily}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="14,0,14,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="{ThemeResource NavigationViewPaneBackground}" />
+        <Setter Property="Foreground" Value="{ThemeResource NavigationViewItemForeground}" />
+        <Setter Property="RequestedTheme" Value="Dark" />
+    </Style>
+
+    <Style x:Key="NavGroupLabelStyle" TargetType="NavigationViewItem" BasedOn="{StaticResource NavItemStyle}">
+        <Setter Property="IsEnabled" Value="False" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource TextTertiary}" />
+        <Setter Property="Padding" Value="24,10,12,4" />
+        <Setter Property="Margin" Value="0,12,0,4" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+    </Style>
+
+</ResourceDictionary>

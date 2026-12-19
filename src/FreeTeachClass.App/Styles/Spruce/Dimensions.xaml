@@ -1,0 +1,32 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:system="using:System">
+
+    <!-- ================================================================
+         Spruce spacing scale (4px base), theme-independent dimensions. == -->
+
+    <system:Double x:Key="SpruceSpace1">4</system:Double>
+    <system:Double x:Key="SpruceSpace2">8</system:Double>
+    <system:Double x:Key="SpruceSpace3">12</system:Double>
+    <system:Double x:Key="SpruceSpace4">16</system:Double>
+    <system:Double x:Key="SpruceSpace5">20</system:Double>
+    <system:Double x:Key="SpruceSpace6">24</system:Double>
+    <system:Double x:Key="SpruceSpace8">32</system:Double>
+    <system:Double x:Key="SpruceSpace10">40</system:Double>
+    <system:Double x:Key="SpruceSpace12">48</system:Double>
+
+    <!-- Corner radii. -->
+    <CornerRadius x:Key="SpruceRadiusXS">4</CornerRadius>
+    <CornerRadius x:Key="SpruceRadiusSM">8</CornerRadius>
+    <CornerRadius x:Key="SpruceRadiusMD">12</CornerRadius>
+    <CornerRadius x:Key="SpruceRadiusLG">16</CornerRadius>
+    <CornerRadius x:Key="SpruceRadiusPill">999</CornerRadius>
+
+    <!-- Motion durations (ms). Used as double seconds where WinUI expects seconds; -->
+    <!-- kept here as semantic tokens referenced by styles/transitions. -->
+    <system:Double x:Key="SpruceDurationFast">0.100</system:Double>
+    <system:Double x:Key="SpruceDurationNormal">0.160</system:Double>
+    <system:Double x:Key="SpruceDurationSlow">0.220</system:Double>
+
+</ResourceDictionary>

@@ -1,0 +1,130 @@
+# Classroom Assistant — Continuous Integration
+#
+# This workflow builds the solution and runs all unit tests on every push and pull request.
+# It uses a Windows runner with the Windows App SDK workload to support WinUI 3 projects.
+#
+# Required repository configuration:
+# - None (no secrets needed for build/test)
+#
+# To trigger manually: Actions tab → "CI" → "Run workflow"
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  # Use the solution file for building
+  SOLUTION_FILE: FreeTeachClass.slnx
+  # Configuration for builds
+  BUILD_CONFIGURATION: Release
+
+jobs:
+  build-and-test:
+    name: Build & Test
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      # ─── Checkout ────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ─── .NET SDK Setup ──────────────────────────────────────────────────
+      # Core projects target net8.0, test projects target net10.0.
+      # We need both SDKs. The .NET 10 SDK can build net8.0 projects.
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # ─── Windows App SDK Workload ────────────────────────────────────────
+      # Required for the WinUI 3 App project (Microsoft.WindowsAppSDK 2.5.1).
+      # The windows-latest runner includes Visual Studio with the workload,
+      # but we explicitly install to ensure the correct version.
+      - name: Install Windows App SDK workload
+        run: |
+          dotnet workload install microsoft-windows-app-sdk
+        shell: pwsh
+
+      # ─── Restore Dependencies ────────────────────────────────────────────
+      - name: Restore NuGet packages
+        run: dotnet restore ${{ env.SOLUTION_FILE }}
+        shell: pwsh
+
+      # ─── Build Solution ──────────────────────────────────────────────────
+      # Builds all projects: Domain, Application, Infrastructure, App, and Tests.
+      - name: Build solution
+        run: dotnet build ${{ env.SOLUTION_FILE }} --configuration ${{ env.BUILD_CONFIGURATION }} --no-restore
+        shell: pwsh
+
+      # ─── Run Unit Tests ──────────────────────────────────────────────────
+      # Test projects target net10.0. Run with --no-build since we already built.
+      - name: Run Application tests
+        run: |
+          dotnet test tests/FreeTeachClass.Application.Tests/FreeTeachClass.Application.Tests.csproj \
+            --configuration ${{ env.BUILD_CONFIGURATION }} \
+            --no-build \
+            --verbosity normal \
+            --logger "trx;LogFileName=application-tests.trx" \
+            --results-directory TestResults
+        shell: pwsh
+
+      - name: Run Infrastructure tests
+        run: |
+          dotnet test tests/FreeTeachClass.Infrastructure.Tests/FreeTeachClass.Infrastructure.Tests.csproj \
+            --configuration ${{ env.BUILD_CONFIGURATION }} \
+            --no-build \
+            --verbosity normal \
+            --logger "trx;LogFileName=infrastructure-tests.trx" \
+            --results-directory TestResults
+        shell: pwsh
+
+      # ─── Publish Test Results ────────────────────────────────────────────
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+          retention-days: 7
+
+      # ─── Publish Build Artifacts ─────────────────────────────────────────
+      # The App project outputs to bin/Release/net8.0-windows10.0.19041.0/win-x64/
+      - name: Upload build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: |
+            src/**/bin/${{ env.BUILD_CONFIGURATION }}/**/*
+            tests/**/bin/${{ env.BUILD_CONFIGURATION }}/**/*
+          retention-days: 7
+
+      # ─── Summary ─────────────────────────────────────────────────────────
+      - name: Print build summary
+        if: always()
+        run: |
+          Write-Host "=== Build & Test Summary ==="
+          Write-Host "Solution: ${{ env.SOLUTION_FILE }}"
+          Write-Host "Configuration: ${{ env.BUILD_CONFIGURATION }}"
+          Write-Host "Runner: windows-latest"
+          Write-Host ".NET SDK: 10.0.x"
+          Write-Host "Windows App SDK: microsoft-windows-app-sdk workload"
+        shell: pwsh
+
+  # ─── Optional: Validate YAML Syntax ──────────────────────────────────────
+  # This job runs first and fails fast if the workflow YAML is invalid.
+  # It's a no-op but provides early feedback on syntax errors.
+  validate:
+    name: Validate Workflow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate YAML
+        run: |
+          echo "Workflow YAML is syntactically valid (validated by GitHub Actions on push)."

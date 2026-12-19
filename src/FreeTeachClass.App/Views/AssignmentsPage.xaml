@@ -1,0 +1,167 @@
+<Page
+    x:Class="FreeTeachClass.App.Views.AssignmentsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:FreeTeachClass.App.Controls"
+    xmlns:controlsSpruce="using:FreeTeachClass.App.Controls.Spruce"
+    xmlns:loc="using:FreeTeachClass.App.Services"
+    xmlns:vm="using:FreeTeachClass.App.ViewModels">
+
+    <ScrollViewer
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        VerticalScrollBarVisibility="Auto">
+        <StackPanel
+            MaxWidth="1100"
+            Padding="32,24,32,24"
+            HorizontalAlignment="Stretch"
+            Spacing="24">
+
+            <!-- Header -->
+            <Grid ColumnSpacing="12">
+                <TextBlock Style="{StaticResource SprucePageTitleTextStyle}" Text="{x:Bind loc:L.T('Assignments_Title')}" />
+                <Button
+                    Grid.Column="1"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Command="{x:Bind ViewModel.RefreshCommand}"
+                    Content="{x:Bind loc:L.T('Assignments_Refresh')}"
+                    Style="{StaticResource SpruceGhostButton}" />
+            </Grid>
+
+            <!-- Filter bar (responsive: stacked so it never overflows on narrow widths) -->
+            <StackPanel Spacing="12">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox
+                        HorizontalAlignment="Stretch"
+                        Header="{x:Bind loc:L.T('Assignments_FilterCourse')}"
+                        ItemsSource="{x:Bind ViewModel.CourseFilters, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedCourseFilter, Mode=TwoWay}"
+                        DisplayMemberPath="Name" />
+                    <ComboBox
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        Header="{x:Bind loc:L.T('Assignments_FilterTopic')}"
+                        ItemsSource="{x:Bind ViewModel.TopicFilters, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedTopicFilter, Mode=TwoWay}"
+                        DisplayMemberPath="Name" />
+                </Grid>
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox
+                        HorizontalAlignment="Stretch"
+                        Header="{x:Bind loc:L.T('Assignments_FilterStatus')}"
+                        ItemsSource="{x:Bind ViewModel.StatusFilters, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedStatusFilter, Mode=TwoWay}"
+                        DisplayMemberPath="Name" />
+                    <ComboBox
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        Header="{x:Bind loc:L.T('Assignments_FilterSort')}"
+                        ItemsSource="{x:Bind ViewModel.SortOrders, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedSortOrder, Mode=TwoWay}"
+                        DisplayMemberPath="Name" />
+                </Grid>
+            </StackPanel>
+
+            <!-- Status message -->
+            <TextBlock
+                Foreground="{ThemeResource Danger}"
+                Style="{StaticResource SpruceBodyTextStyle}"
+                Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource NullOrEmptyToVisibility}}" />
+
+            <!-- Empty states -->
+            <TextBlock
+                Style="{StaticResource SpruceBodyTextStyle}"
+                Foreground="{ThemeResource TextTertiary}"
+                Text="{x:Bind loc:L.T('Assignments_Empty')}"
+                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
+
+            <!-- Assignment list (virtualized) -->
+            <ListView ItemsSource="{x:Bind ViewModel.Assignments, Mode=OneWay}"
+                      SelectionMode="None"
+                      IsItemClickEnabled="False"
+                      Padding="0">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="Margin" Value="0" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AssignmentItemViewModel">
+                        <Border Style="{StaticResource AppCard}" Margin="0,0,0,12">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <controlsSpruce:CourseGlyph
+                                    Grid.Column="0"
+                                    CourseName="{x:Bind CourseName, Mode=OneWay}"
+                                    Size="32"
+                                    Margin="0,0,10,0" />
+
+                                <StackPanel Grid.Column="1" Spacing="6">
+                                    <TextBlock
+                                        Style="{StaticResource SpruceCardTitleTextStyle}"
+                                        Text="{x:Bind Title, Mode=OneWay}"
+                                        TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock
+                                            Style="{StaticResource CaptionSecondaryStyle}"
+                                            Text="{x:Bind CourseName, Mode=OneWay}" />
+                                        <TextBlock
+                                            Style="{StaticResource CaptionSecondaryStyle}"
+                                            Text="{x:Bind TopicName, Mode=OneWay}"
+                                            Visibility="{x:Bind HasTopic, Mode=OneWay}" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        Style="{StaticResource SpruceBodyTextStyle}"
+                                        Foreground="{ThemeResource TextSecondary}"
+                                        Text="{x:Bind DescriptionPreview, Mode=OneWay}"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind DescriptionPreview, Mode=OneWay, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                                    <TextBlock
+                                        Style="{StaticResource CaptionSecondaryStyle}"
+                                        Text="{x:Bind MaterialsText, Mode=OneWay}"
+                                        Visibility="{x:Bind MaterialsText, Mode=OneWay, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                                    <TextBlock
+                                        Style="{StaticResource CaptionSecondaryStyle}"
+                                        Foreground="{ThemeResource Success}"
+                                        Text="{x:Bind BadgeText, Mode=OneWay}"
+                                        Visibility="{x:Bind HasBadge, Mode=OneWay}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Top">
+                                    <TextBlock
+                                        Style="{StaticResource CaptionSecondaryStyle}"
+                                        Foreground="{ThemeResource TextTertiary}"
+                                        Text="{x:Bind DueText, Mode=OneWay}"
+                                        TextWrapping="Wrap" />
+                                    <HyperlinkButton
+                                        HorizontalAlignment="Right"
+                                        Padding="0"
+                                        Command="{x:Bind OpenCommand}"
+                                        Content="{x:Bind loc:L.T('Assignments_Details')}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

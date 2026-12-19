@@ -1,0 +1,56 @@
+<Application
+    x:Class="FreeTeachClass.App.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:FreeTeachClass.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- WinUI 2-style control resources (NavigationView, etc.).
+                     Without this entry control styles fail to resolve at startup. -->
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+
+                <ResourceDictionary>
+                    <converters:NullOrEmptyToVisibilityConverter x:Key="NullOrEmptyToVisibility" />
+                    <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+                    <converters:BooleanToVisibilityConverter x:Key="InverseBooleanToVisibility" Invert="True" />
+                </ResourceDictionary>
+
+                <!-- Spruce design tokens: typography + spacing/radii/duration.
+                     Theme-independent; resolved regardless of Light/Dark/System. -->
+                <ResourceDictionary Source="ms-appx:///Styles/Spruce/Typography.xaml" />
+                <ResourceDictionary Source="ms-appx:///Styles/Spruce/Dimensions.xaml" />
+
+                <!-- Spruce reusable component styles (cards, buttons, inputs, badges). -->
+                <ResourceDictionary Source="ms-appx:///Styles/Spruce/Components.xaml" />
+
+            </ResourceDictionary.MergedDictionaries>
+
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- Spruce semantic color tokens per theme. Colors live here so
+                     switching Light <-> Dark updates every ThemeResource brush live. -->
+                <ResourceDictionary x:Key="Light">
+                    <ResourceDictionary.MergedDictionaries>
+                        <ResourceDictionary Source="ms-appx:///Styles/Spruce/Colors.Light.xaml" />
+                    </ResourceDictionary.MergedDictionaries>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <ResourceDictionary.MergedDictionaries>
+                        <ResourceDictionary Source="ms-appx:///Styles/Spruce/Colors.Dark.xaml" />
+                    </ResourceDictionary.MergedDictionaries>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Layout card style retained for backward compatibility; colors now
+                 come from Spruce theme brushes (legacy aliases preserved in Colors.*.xaml). -->
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

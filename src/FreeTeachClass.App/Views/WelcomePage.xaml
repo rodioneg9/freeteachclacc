@@ -1,0 +1,69 @@
+<Page
+    x:Class="FreeTeachClass.App.Views.WelcomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:FreeTeachClass.App.Services"
+    xmlns:vm="using:FreeTeachClass.App.ViewModels">
+
+    <Grid Background="{ThemeResource SurfaceCanvas}">
+        <ScrollViewer
+            HorizontalScrollBarVisibility="Disabled"
+            HorizontalScrollMode="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <StackPanel
+                MaxWidth="560"
+                Padding="32"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="20">
+
+                <StackPanel HorizontalAlignment="Center" Spacing="8">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="32"
+                        FontWeight="SemiBold"
+                        Text="FreeTeachClass"
+                        FontFamily="{StaticResource SpruceFontFamily}" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource CaptionSecondaryStyle}"
+                        Foreground="{ThemeResource TextTertiary}"
+                        Text="{x:Bind loc:L.T('Welcome_Tagline')}"
+                        TextWrapping="Wrap"
+                        TextAlignment="Center" />
+                </StackPanel>
+
+                <Border
+                    Style="{StaticResource AppCard}"
+                    HorizontalAlignment="Stretch"
+                    Padding="24">
+                    <StackPanel Spacing="16">
+                        <Button
+                            HorizontalAlignment="Stretch"
+                            Command="{x:Bind ViewModel.ConnectCommand}"
+                            Content="{x:Bind loc:L.T('Welcome_Connect')}"
+                            Style="{StaticResource SpruceAccentButton}" />
+                        <ProgressRing
+                            Width="32"
+                            Height="32"
+                            HorizontalAlignment="Center"
+                            IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+                        <TextBlock
+                            Foreground="{ThemeResource Danger}"
+                            Style="{StaticResource SpruceBodyTextStyle}"
+                            Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                            TextAlignment="Center"
+                            Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                        <TextBlock
+                            Style="{StaticResource CaptionSecondaryStyle}"
+                            Foreground="{ThemeResource TextTertiary}"
+                            Text="{x:Bind ViewModel.HintMessage, Mode=OneWay}"
+                            TextAlignment="Center"
+                            Visibility="{x:Bind ViewModel.HintMessage, Mode=OneWay, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

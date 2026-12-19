@@ -1,0 +1,184 @@
+<Page
+    x:Class="FreeTeachClass.App.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:FreeTeachClass.App.Services">
+
+    <ScrollViewer
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        VerticalScrollBarVisibility="Auto">
+        <StackPanel
+            MaxWidth="760"
+            Padding="32,24,32,24"
+            HorizontalAlignment="Stretch"
+            Spacing="24">
+
+            <TextBlock Style="{StaticResource SprucePageTitleTextStyle}" Text="{x:Bind loc:L.T('Settings_Title')}" />
+
+            <!-- Account -->
+            <Border Style="{StaticResource AppCard}">
+                <StackPanel Spacing="8">
+                    <TextBlock Style="{StaticResource SpruceSectionTitleTextStyle}" Text="{x:Bind loc:L.T('Settings_Account')}" />
+                    <TextBlock Style="{StaticResource SpruceBodyTextStyle}" Text="{x:Bind ViewModel.UserName, Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource CaptionSecondaryStyle}" Text="{x:Bind ViewModel.UserEmail, Mode=OneWay}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Appearance -->
+            <Border Style="{StaticResource AppCard}">
+                <StackPanel Spacing="8">
+                    <TextBlock Style="{StaticResource SpruceSectionTitleTextStyle}" Text="{x:Bind loc:L.T('Settings_Appearance')}" />
+                    <ComboBox
+                        MinWidth="220"
+                        HorizontalAlignment="Stretch"
+                        Header="{x:Bind loc:L.T('Settings_Appearance')}"
+                        SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="{x:Bind loc:L.T('Settings_ThemeSystem')}" />
+                        <ComboBoxItem Content="{x:Bind loc:L.T('Settings_ThemeLight')}" />
+                        <ComboBoxItem Content="{x:Bind loc:L.T('Settings_ThemeDark')}" />
+                    </ComboBox>
+                </StackPanel>
+            </Border>
+
+            <!-- AI provider -->
+            <Border Style="{StaticResource AppCard}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource SpruceSectionTitleTextStyle}" Text="{x:Bind loc:L.T('Settings_AiSection')}" />
+                    <TextBlock
+                        Style="{StaticResource CaptionSecondaryStyle}"
+                        Text="{x:Bind loc:L.T('Settings_AiKeyPrivacy')}" />
+
+                    <ComboBox
+                        HorizontalAlignment="Stretch"
+                        DisplayMemberPath="Name"
+                        Header="{x:Bind loc:L.T('Settings_Provider')}"
+                        ItemsSource="{x:Bind ViewModel.AiProviders, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedAiProvider, Mode=TwoWay}" />
+
+                    <ComboBox
+                        HorizontalAlignment="Stretch"
+                        Header="{x:Bind loc:L.T('Settings_Model')}"
+                        IsEditable="True"
+                        ItemsSource="{x:Bind ViewModel.AiModels, Mode=OneWay}"
+                        Text="{x:Bind ViewModel.AiModel, Mode=TwoWay}" />
+
+                    <TextBox
+                        x:Name="AiBaseUrlBox"
+                        HorizontalAlignment="Stretch"
+                        Header="{x:Bind loc:L.T('Settings_BaseUrl')}"
+                        Text="{x:Bind ViewModel.AiBaseUrl, Mode=TwoWay}"
+                        Visibility="{x:Bind ViewModel.IsCustomProvider, Mode=OneWay, Converter={StaticResource BooleanToVisibility}}"
+                        Style="{StaticResource SpruceTextInput}" />
+
+                    <PasswordBox
+                        x:Name="AiKeyBox"
+                        HorizontalAlignment="Stretch"
+                        Header="{x:Bind loc:L.T('Settings_ApiKey')}"
+                        PasswordChanged="OnAiKeyPasswordChanged"
+                        PlaceholderText="{x:Bind loc:L.T('Settings_ApiKeyPlaceholder')}"
+                        Style="{StaticResource SprucePasswordInput}" />
+
+                    <TextBlock
+                        Style="{StaticResource CaptionSecondaryStyle}"
+                        Text="{x:Bind ViewModel.AiKeyHint, Mode=OneWay}" />
+
+                    <HyperlinkButton
+                        Content="{x:Bind loc:L.T('Settings_GetKey')}"
+                        NavigateUri="{x:Bind ViewModel.AiKeyUri, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.HasAiKeyUri, Mode=OneWay, Converter={StaticResource BooleanToVisibility}}" />
+
+                    <Grid ColumnSpacing="8" RowSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Button
+                            HorizontalAlignment="Stretch"
+                            Command="{x:Bind ViewModel.SaveAiSettingsCommand}"
+                            Content="{x:Bind loc:L.T('Settings_SaveAi')}"
+                            Style="{StaticResource SpruceGhostButton}" />
+                        <Button
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            Click="OnSaveAiKeyClick"
+                            Content="{x:Bind loc:L.T('Settings_SaveKey')}"
+                            Style="{StaticResource SpruceAccentButton}" />
+                        <Button
+                            Grid.Row="1"
+                            HorizontalAlignment="Stretch"
+                            Click="OnTestAiKeyClick"
+                            Content="{x:Bind loc:L.T('Settings_Test')}"
+                            Style="{StaticResource SpruceGhostButton}" />
+                        <Button
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            Click="OnDeleteAiKeyClick"
+                            Content="{x:Bind loc:L.T('Settings_DeleteKey')}"
+                            Style="{StaticResource SpruceGhostButton}" />
+                    </Grid>
+
+                    <ProgressRing
+                        Width="28"
+                        Height="28"
+                        HorizontalAlignment="Left"
+                        IsActive="{x:Bind ViewModel.IsAiBusy, Mode=OneWay}" />
+
+                    <TextBlock
+                        Style="{StaticResource CaptionSecondaryStyle}"
+                        Text="{x:Bind ViewModel.AiKeyStatus, Mode=OneWay}" />
+                    <TextBlock
+                        Style="{StaticResource SpruceBodyTextStyle}"
+                        Text="{x:Bind ViewModel.AiStatusMessage, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.AiStatusMessage, Mode=OneWay, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Data & sync -->
+            <Border Style="{StaticResource AppCard}">
+                <StackPanel Spacing="8">
+                    <TextBlock Style="{StaticResource SpruceSectionTitleTextStyle}" Text="{x:Bind loc:L.T('Settings_Data')}" />
+                    <TextBlock Style="{StaticResource CaptionSecondaryStyle}" Text="{x:Bind ViewModel.LastSyncText, Mode=OneWay}" />
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button
+                            HorizontalAlignment="Stretch"
+                            Command="{x:Bind ViewModel.RefreshDataCommand}"
+                            Content="{x:Bind loc:L.T('Settings_RefreshData')}"
+                            Style="{StaticResource SpruceGhostButton}" />
+                        <Button
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            Command="{x:Bind ViewModel.SignOutCommand}"
+                            Content="{x:Bind loc:L.T('Settings_SignOut')}"
+                            Style="{StaticResource SpruceGhostButton}" />
+                    </Grid>
+                    <ProgressRing
+                        Width="28"
+                        Height="28"
+                        HorizontalAlignment="Left"
+                        IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource SpruceBodyTextStyle}" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
+                </StackPanel>
+            </Border>
+
+            <!-- About -->
+            <Border Style="{StaticResource AppCard}">
+                <StackPanel Spacing="4">
+                    <TextBlock Style="{StaticResource SpruceSectionTitleTextStyle}" Text="{x:Bind loc:L.T('Settings_About')}" />
+                    <TextBlock Style="{StaticResource SpruceBodyTextStyle}" Text="{x:Bind loc:L.T('Settings_AboutText')}" />
+                    <TextBlock Style="{StaticResource CaptionSecondaryStyle}" Text="{x:Bind loc:L.T('Settings_PrivacyText')}" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

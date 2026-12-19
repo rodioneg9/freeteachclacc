@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>FreeTeachClass.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>MSIX</WindowsPackageType>
+    <!-- Self-contained so the app runs as a normal Windows program without a separate .NET install. -->
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+
+    <!-- Packaging properties -->
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <AssemblyFileVersion>1.0.0.0</AssemblyFileVersion>
+    <Version>1.0.0</Version>
+    <PackageVersion>1.0.0.0</PackageVersion>
+    <PackageId>ClassroomAssistant</PackageId>
+    <PackageName>Classroom Assistant</PackageName>
+    <PackagePublisher>CN=ClassroomAssistant</PackagePublisher>
+    <PackagePublisherDisplayName>Classroom Assistant</PackagePublisherDisplayName>
+    <PackageDescription>Alternative client for Google Classroom with AI assistance</PackageDescription>
+    <ApplicationId>App</ApplicationId>
+    <AppDisplayName>Classroom Assistant</AppDisplayName>
+    <AppDescription>Alternative client for Google Classroom with AI assistance</AppDescription>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <!-- Disable default PRIResource inclusion to avoid duplicates with explicit items -->
+    <EnableDefaultPriItems>false</EnableDefaultPriItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FreeTeachClass.Application\FreeTeachClass.Application.csproj" />
+    <ProjectReference Include="..\FreeTeachClass.Infrastructure\FreeTeachClass.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Localization resources; the language follows the Windows display language. -->
+    <PRIResource Include="Strings\**\Resources.resw" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Package manifest for MSIX packaging -->
+    <AppxManifest Include="Package.appxmanifest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Visual assets for the package -->
+    <Content Include="Assets\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2705" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.5.1" />
+  </ItemGroup>
+
+</Project>

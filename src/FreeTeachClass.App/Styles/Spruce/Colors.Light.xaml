@@ -1,0 +1,125 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ================================================================
+         Spruce Light semantic color tokens. Canvas #F4F6F3, sea-glass
+         accent #176C5C. Mirrors Dark token names; only values change. === -->
+
+    <Color x:Key="SpruceSurfaceCanvasColor">#F4F6F3</Color>
+    <Color x:Key="SpruceSurfaceBaseColor">#FFFFFF</Color>
+    <Color x:Key="SpruceSurfaceMutedColor">#ECF1ED</Color>
+    <Color x:Key="SpruceSurfaceRaisedColor">#FFFFFF</Color>
+    <Color x:Key="SpruceOverlayScrimColor">#0E1A15</Color>
+
+    <Color x:Key="SpruceBorderSubtleColor">#D8E0DA</Color>
+    <Color x:Key="SpruceBorderStrongColor">#667A70</Color>
+
+    <Color x:Key="SpruceTextPrimaryColor">#14201B</Color>
+    <Color x:Key="SpruceTextSecondaryColor">#455850</Color>
+    <Color x:Key="SpruceTextTertiaryColor">#5E7067</Color>
+
+    <Color x:Key="SpruceAccentPrimaryColor">#176C5C</Color>
+    <Color x:Key="SpruceAccentHoverColor">#12594C</Color>
+    <Color x:Key="SpruceAccentPressedColor">#0E473D</Color>
+    <Color x:Key="SpruceAccentSubtleColor">#DDF2EB</Color>
+    <Color x:Key="SpruceOnAccentColor">#FFFFFF</Color>
+
+    <Color x:Key="SpruceSuccessColor">#1D7A4A</Color>
+    <Color x:Key="SpruceSuccessSubtleColor">#E2F3E8</Color>
+    <Color x:Key="SpruceWarningColor">#8A5A00</Color>
+    <Color x:Key="SpruceWarningSubtleColor">#FAF0D9</Color>
+    <Color x:Key="SpruceDangerColor">#B3262E</Color>
+    <Color x:Key="SpruceDangerSubtleColor">#FBE5E7</Color>
+    <Color x:Key="SpruceInfoColor">#245F9E</Color>
+    <Color x:Key="SpruceInfoSubtleColor">#E2EEF9</Color>
+
+    <Color x:Key="SpruceFocusRingColor">#0F6B5C</Color>
+
+    <Color x:Key="SpruceDisabledSurfaceColor">#E7ECE8</Color>
+    <Color x:Key="SpruceDisabledTextColor">#6F7D75</Color>
+
+    <!-- Course accent palette (decorative identity only). -->
+    <Color x:Key="SpruceCourseAccent1Color">#167A69</Color>
+    <Color x:Key="SpruceCourseAccent2Color">#1F6DA3</Color>
+    <Color x:Key="SpruceCourseAccent3Color">#5B4AA8</Color>
+    <Color x:Key="SpruceCourseAccent4Color">#A23B5E</Color>
+    <Color x:Key="SpruceCourseAccent5Color">#8A5A00</Color>
+    <Color x:Key="SpruceCourseAccent6Color">#4F7A21</Color>
+    <Color x:Key="SpruceCourseAccent7Color">#A34A31</Color>
+    <Color x:Key="SpruceCourseAccent8Color">#3E56A8</Color>
+
+    <!-- Course accent brushes (used by CourseGlyph). -->
+    <SolidColorBrush x:Key="CourseAccent1" Color="{StaticResource SpruceCourseAccent1Color}" />
+    <SolidColorBrush x:Key="CourseAccent2" Color="{StaticResource SpruceCourseAccent2Color}" />
+    <SolidColorBrush x:Key="CourseAccent3" Color="{StaticResource SpruceCourseAccent3Color}" />
+    <SolidColorBrush x:Key="CourseAccent4" Color="{StaticResource SpruceCourseAccent4Color}" />
+    <SolidColorBrush x:Key="CourseAccent5" Color="{StaticResource SpruceCourseAccent5Color}" />
+    <SolidColorBrush x:Key="CourseAccent6" Color="{StaticResource SpruceCourseAccent6Color}" />
+    <SolidColorBrush x:Key="CourseAccent7" Color="{StaticResource SpruceCourseAccent7Color}" />
+    <SolidColorBrush x:Key="CourseAccent8" Color="{StaticResource SpruceCourseAccent8Color}" />
+
+    <!-- Brushes. -->
+    <SolidColorBrush x:Key="SurfaceCanvas" Color="{StaticResource SpruceSurfaceCanvasColor}" />
+    <SolidColorBrush x:Key="SurfaceBase" Color="{StaticResource SpruceSurfaceBaseColor}" />
+    <SolidColorBrush x:Key="SurfaceMuted" Color="{StaticResource SpruceSurfaceMutedColor}" />
+    <SolidColorBrush x:Key="SurfaceRaised" Color="{StaticResource SpruceSurfaceRaisedColor}" />
+    <SolidColorBrush x:Key="OverlayScrim" Color="{StaticResource SpruceOverlayScrimColor}" Opacity="0.40" />
+
+    <SolidColorBrush x:Key="BorderSubtle" Color="{StaticResource SpruceBorderSubtleColor}" />
+    <SolidColorBrush x:Key="BorderStrong" Color="{StaticResource SpruceBorderStrongColor}" />
+
+    <SolidColorBrush x:Key="TextPrimary" Color="{StaticResource SpruceTextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondary" Color="{StaticResource SpruceTextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextTertiary" Color="{StaticResource SpruceTextTertiaryColor}" />
+
+    <SolidColorBrush x:Key="AccentPrimary" Color="{StaticResource SpruceAccentPrimaryColor}" />
+    <SolidColorBrush x:Key="AccentHover" Color="{StaticResource SpruceAccentHoverColor}" />
+    <SolidColorBrush x:Key="AccentPressed" Color="{StaticResource SpruceAccentPressedColor}" />
+    <SolidColorBrush x:Key="AccentSubtle" Color="{StaticResource SpruceAccentSubtleColor}" />
+    <SolidColorBrush x:Key="OnAccent" Color="{StaticResource SpruceOnAccentColor}" />
+
+    <SolidColorBrush x:Key="Success" Color="{StaticResource SpruceSuccessColor}" />
+    <SolidColorBrush x:Key="SuccessSubtle" Color="{StaticResource SpruceSuccessSubtleColor}" />
+    <SolidColorBrush x:Key="Warning" Color="{StaticResource SpruceWarningColor}" />
+    <SolidColorBrush x:Key="WarningSubtle" Color="{StaticResource SpruceWarningSubtleColor}" />
+    <SolidColorBrush x:Key="Danger" Color="{StaticResource SpruceDangerColor}" />
+    <SolidColorBrush x:Key="DangerSubtle" Color="{StaticResource SpruceDangerSubtleColor}" />
+    <SolidColorBrush x:Key="Info" Color="{StaticResource SpruceInfoColor}" />
+    <SolidColorBrush x:Key="InfoSubtle" Color="{StaticResource SpruceInfoSubtleColor}" />
+
+    <SolidColorBrush x:Key="FocusRing" Color="{StaticResource SpruceFocusRingColor}" />
+
+    <SolidColorBrush x:Key="DisabledSurface" Color="{StaticResource SpruceDisabledSurfaceColor}" />
+    <SolidColorBrush x:Key="DisabledText" Color="{StaticResource SpruceDisabledTextColor}" />
+
+    <!-- Legacy aliases so existing pages never break during migration. -->
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="{StaticResource SpruceSurfaceBaseColor}" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="{StaticResource SpruceBorderSubtleColor}" />
+    <SolidColorBrush x:Key="SubtleTextBrush" Color="{StaticResource SpruceTextTertiaryColor}" />
+    <SolidColorBrush x:Key="WarningTextBrush" Color="{StaticResource SpruceDangerColor}" />
+    <SolidColorBrush x:Key="SuccessTextBrush" Color="{StaticResource SpruceSuccessColor}" />
+
+    <!-- NavigationView pane colors (Spruce surface tokens). -->
+    <SolidColorBrush x:Key="NavigationViewPaneBackground" Color="{StaticResource SpruceSurfaceBaseColor}" />
+    <SolidColorBrush x:Key="NavigationViewPaneBorderBrush" Color="{StaticResource SpruceBorderSubtleColor}" />
+    <SolidColorBrush x:Key="NavigationViewItemBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="NavigationViewItemPointerOverBackground" Color="{StaticResource SpruceSurfaceMutedColor}" />
+    <SolidColorBrush x:Key="NavigationViewItemPressedBackground" Color="{StaticResource SpruceSurfaceRaisedColor}" />
+    <SolidColorBrush x:Key="NavigationViewItemSelectedBackground" Color="{StaticResource SpruceAccentSubtleColor}" />
+    <SolidColorBrush x:Key="NavigationViewItemSelectedPointerOverBackground" Color="{StaticResource SpruceAccentSubtleColor}" />
+    <SolidColorBrush x:Key="NavigationViewItemSelectedPressedBackground" Color="{StaticResource SpruceAccentSubtleColor}" />
+    <SolidColorBrush x:Key="NavigationViewItemForeground" Color="{StaticResource SpruceTextPrimaryColor}" />
+    <SolidColorBrush x:Key="NavigationViewItemPointerOverForeground" Color="{StaticResource SpruceTextPrimaryColor}" />
+    <SolidColorBrush x:Key="NavigationViewItemPressedForeground" Color="{StaticResource SpruceTextPrimaryColor}" />
+    <SolidColorBrush x:Key="NavigationViewItemSelectedForeground" Color="{StaticResource SpruceOnAccentColor}" />
+    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="{StaticResource SpruceSurfaceCanvasColor}" />
+    <SolidColorBrush x:Key="NavigationViewContentBorderBrush" Color="{StaticResource SpruceBorderSubtleColor}" />
+    <SolidColorBrush x:Key="NavigationViewPaneToggleButtonBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="NavigationViewPaneToggleButtonForeground" Color="{StaticResource SpruceTextPrimaryColor}" />
+    <SolidColorBrush x:Key="NavigationViewPaneToggleButtonPointerOverBackground" Color="{StaticResource SpruceSurfaceMutedColor}" />
+    <SolidColorBrush x:Key="NavigationViewPaneToggleButtonPressedBackground" Color="{StaticResource SpruceSurfaceRaisedColor}" />
+    <SolidColorBrush x:Key="NavigationViewItemHeaderBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="NavigationViewItemHeaderForeground" Color="{StaticResource SpruceTextTertiaryColor}" />
+
+</ResourceDictionary>
