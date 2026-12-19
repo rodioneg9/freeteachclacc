@@ -1,7 +1,7 @@
 # Classroom Assistant — Continuous Integration
 #
 # This workflow builds the solution and runs all unit tests on every push and pull request.
-# It uses a Windows runner with the Windows App SDK workload to support WinUI 3 projects.
+# It uses a Windows runner to support WinUI 3 projects.
 #
 # Required repository configuration:
 # - None (no secrets needed for build/test)
@@ -40,15 +40,6 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-
-      # ─── Windows App SDK Workload ────────────────────────────────────────
-      # Required for the WinUI 3 App project (Microsoft.WindowsAppSDK 2.5.1).
-      # The windows-latest runner includes Visual Studio with the workload,
-      # but we explicitly install to ensure the correct version.
-      - name: Install Windows App SDK workload
-        run: |
-          dotnet workload install microsoft-windows-app-sdk
-        shell: pwsh
 
       # ─── Restore Dependencies ────────────────────────────────────────────
       - name: Restore NuGet packages
@@ -113,7 +104,6 @@ jobs:
           Write-Host "Configuration: ${{ env.BUILD_CONFIGURATION }}"
           Write-Host "Runner: windows-latest"
           Write-Host ".NET SDK: 10.0.x"
-          Write-Host "Windows App SDK: microsoft-windows-app-sdk workload"
         shell: pwsh
 
   # ─── Optional: Validate YAML Syntax ──────────────────────────────────────
